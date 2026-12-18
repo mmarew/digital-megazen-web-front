@@ -18,23 +18,42 @@ export default function Transaction() {
   const [TotalExpenses, setTotalExpenses] = useState();
   const [ExpenseTransaction, setExpenseTransaction] = useState([]);
   let updateTransactionItems = async (e) => {
-    let transactionId = e.target.name;
-    let inputsValue = document.getElementsByClassName(transactionId);
-    let businessName = localStorage.getItem("businessName");
-    let date = document.getElementById("dateIdTransaction").value;
-    let ob = { businessName, date };
-    ob.trasactionId = e.target.name;
+    const transactionId = e.target.name;
+    const inputsValue = document.getElementsByClassName(transactionId);
+    const ob = {};
     for (let i = 0; i < inputsValue.length; i++) {
-      let value = inputsValue[i].value;
-      let name = inputsValue[i].name;
-      ob[name] = value;
+      ob[inputsValue[i].name] = inputsValue[i].value;
     }
-
-    let updates = await axios
-      .post(serverAddress + "updateTransactions/", ob)
-      .then((data) => {
-        alert("updated well");
-      });
+    const item = FetchedDatas.find(
+      (row) => String(row.transactionId) === String(transactionId)
+    );
+    if (!item) return;
+    const businessId = localStorage.getItem("businessId");
+    const isPurchase =
+      item.sourceType === "purchase" || item.transactionType === "purchase";
+    try {
+      if (isPurchase) {
+        await api.put(`Purchase/${transactionId}`, {
+          businessId,
+          purchaseQty: Number(ob.purchaseQty || 0),
+          unitCost: Number(ob.unitCost || 0),
+          brokenQty: Number(ob.broken || 0),
+          Description: ob.description || undefined,
+        });
+      } else {
+        await api.put(`Sales/${transactionId}`, {
+          businessId,
+          cashQty: Number(ob.salesQty || 0),
+          unitPrice: Number(ob.unitPrice || 0),
+          brokenQty: Number(ob.broken || 0),
+          Description: ob.description || undefined,
+        });
+      }
+      alert("updated well");
+      ViewTransactions("notEvent");
+    } catch (error) {
+      alert(error.message || "Unable to update");
+    }
   };
   let businessName = localStorage.getItem("businessName");
   const [FormData, setFormData] = useState({
@@ -69,10 +88,23 @@ export default function Transaction() {
       alert(businessName);
       return;
     }
+    const businessId = localStorage.getItem("businessId");
+    const incomeDate =
+      document.getElementById("dateIdTransaction")?.value || currentDates();
     ob.businessName = businessName;
-    let response = await api.post(serverAddress + "ViewTransactions/", ob);
-    let arrayData = response.data.salesTransaction;
-    let expenses = response.data.expenseTransaction;
+    const response = await api.get("Ledger", {
+      params: {
+        businessId,
+        fromDate: incomeDate,
+        toDate: incomeDate,
+        transactionType: "all",
+        paymentType: "all",
+        page: 1,
+        limit: 100,
+      },
+    });
+    const arrayData = response.data.data || [];
+    const expenses = [];
     let exp = expenses?.reduce((a, c) => {
       return (a = a + parseFloat(c.costAmount));
     }, 0);

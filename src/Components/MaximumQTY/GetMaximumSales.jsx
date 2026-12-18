@@ -128,14 +128,31 @@ function GetMaximumSales({ Notifications, viewInTable, setFetchedDataLength }) {
       }
       setShowProgressBar(true);
       setErrorsVsSuccess({ Message: "", Detail: "" });
-      let responce = await api.post(serverAddress + "getMaximumSales/", {
-        businessName,
-        DateRange,
-        businessId,
-      });
-      setShowProgressBar(false);
+            // Read the audit ledger for the date range, page by page.
+      const data = [];
+      let page = 1;
+      let total = 1;
+      while (data.length < total && page <= 50) {
+        const responce = await api.get("Ledger", {
+          params: {
+            businessId,
+            fromDate: DateRange.fromDate,
+            toDate: DateRange.toDate,
+            transactionType: "all",
+            paymentType: "all",
+            page,
+            limit: 100,
+          },
+        });
+        if (responce.data.Message === "Error") break;
+        const rows = responce.data.data || [];
+        total = Number(responce.data.total || rows.length);
+        data.push(...rows);
+        if (rows.length < 100) break;
+        page += 1;
+      }
 
-      let data = responce.data.data;
+      setShowProgressBar(false);
       if (data == `you are not owner of this business`) {
         return alert(data);
       }

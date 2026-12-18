@@ -10,8 +10,8 @@ function MyComponent() {
   const [businesses, setBusinesses] = useState([]);
   let serverAddress = localStorage.getItem("targetUrl");
   useEffect(() => {
-    axios
-      .get(serverAddress + "admin/get__businesses") // Replace '/api/businesses' with your actual API endpoint
+    api
+      .get("admin/get__businesses")
       .then((response) => {
         setBusinesses(response.data.data);
       })
@@ -19,17 +19,16 @@ function MyComponent() {
   }, []);
   const getBusinessTransactions = async (business) => {
     try {
-      const response = await api.get(
-        serverAddress + "getBusinessTransactions",
-        {
-          params: {
-            business: business,
-          },
-        }
-      );
-      // Handle the response data here
+      const response = await api.get("Ledger", {
+        params: {
+          businessId: business.BusinessID,
+          page: 1,
+          limit: 100,
+        },
+      });
+      return response.data;
     } catch (error) {
-      // Handle any errors here
+      alert(error.message || "Unable to load transactions");
     }
   };
   return (

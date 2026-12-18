@@ -35,14 +35,59 @@ function ModalToEditEachTransaction({ Data }) {
     e.preventDefault();
 
     try {
-      let OB = Object.keys(formInputValues);
-      OB.forEach((key) => {
-        formData.set(key, formInputValues[key]);
-      });
+      const isPurchase =
+        Items.sourceType === "purchase" || Items.transactionType === "purchase";
+      const id = Items.saleId ?? Items.purchaseId ?? Items.dailySalesId;
+      const businessId = localStorage.getItem("businessId");
+      const budget = new FormData();
+      budget.set("businessId", businessId);
+      if (formInputValues.registeredTimeDaily) {
+        budget.set(
+          "registeredTimeDaily",
+          DateFormatter(formInputValues.registeredTimeDaily)
+        );
+      }
+      budget.set("brokenQty", formInputValues.brokenQty ?? 0);
+      if (formInputValues.Description !== undefined) {
+        budget.set("Description", formInputValues.Description ?? "");
+      }
+      if (isPurchase) {
+        budget.set("purchaseQty", formInputValues.purchaseQty ?? 0);
+        budget.set("unitCost", formInputValues.unitCost ?? 0);
+        budget.set(
+          "purchasePaymentType",
+          formInputValues.purchasePaymentType || "On cash"
+        );
+        if (formInputValues.debtDueDate) {
+          budget.set(
+            "debtDueDate",
+            DateFormatter(formInputValues.debtDueDate) === "Invalid Date"
+              ? ""
+              : DateFormatter(formInputValues.debtDueDate)
+          );
+        }
+      } else {
+        budget.set("cashQty", Number(formInputValues.salesQty || 0));
+        budget.set("creditQty", Number(formInputValues.creditsalesQty || 0));
+        budget.set("unitPrice", formInputValues.unitPrice ?? 0);
+        budget.set(
+          "salesTypeValues",
+          formInputValues.salesTypeValues || "On cash"
+        );
+        if (formInputValues.creditPaymentDate) {
+          const payDate = DateFormatter(formInputValues.creditPaymentDate);
+          if (payDate !== "Invalid Date") budget.set("creditPaymentDate", payDate);
+        }
+      }
+      if (formData.get("newlyAttachedFile")) {
+        budget.set("newlyAttachedFile", formData.get("newlyAttachedFile"));
+      }
+
       setProcessing(true);
+      const endpoint = isPurchase ? "Purchase" : "Sales";
       const response = await api.put(
-        serverAddress + "Transaction/updateDailyTransactions",
-        formData,
+        serverAddress + `${endpoint}/${id}`,
+        budget,
         {
           headers: {
             "Content-Type": "multipart/form-data",
@@ -52,13 +97,12 @@ function ModalToEditEachTransaction({ Data }) {
       );
       setProcessing(false);
 
-      const { data } = response.data;
-
-      if (data === "update successfully") {
+      if (response.data.Message === "Success") {
         setEditSingleItem((prevstate) => ({ ...prevstate, open: false }));
-        // alert(`Thank you. ${data}`);
         setErrorsOrSuccess("SUCCESS");
         await getDailyTransaction(ProductId);
+      } else {
+        setErrorsOrSuccess(response.data.Error || "Unable to update");
       }
     } catch (error) {
       setProcessing(false);

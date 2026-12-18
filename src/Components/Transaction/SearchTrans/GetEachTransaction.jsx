@@ -48,7 +48,9 @@ const classifyTransactionRow = (row) => {
   const purchaseQty = toNumber(row.purchaseQty);
   const salesQty = toNumber(row.salesQty) + toNumber(row.creditsalesQty);
   const salesType = String(row.salesTypeValues || "").toLowerCase();
-  const purchasePaymentType = String(row.purchasePaymentType || "").toLowerCase();
+  const purchasePaymentType = String(
+    row.purchasePaymentType || "",
+  ).toLowerCase();
 
   let transactionType = row.transactionType;
   if (!transactionType || transactionType === "unknown") {
@@ -63,13 +65,14 @@ const classifyTransactionRow = (row) => {
     const creditSale =
       toNumber(row.creditsalesQty) > 0 ||
       ["on credit", "credit", "credit paied", "credit paid"].includes(
-        salesType.trim()
+        salesType.trim(),
       );
     const debtPurchase =
       ["on debt", "debt", "on credit", "credit"].includes(
-        purchasePaymentType.trim()
+        purchasePaymentType.trim(),
       ) ||
-      (row.debtDueDate && String(row.debtDueDate).slice(0, 10) !== "1900-01-01");
+      (row.debtDueDate &&
+        String(row.debtDueDate).slice(0, 10) !== "1900-01-01");
     paymentType =
       transactionType === "purchase"
         ? debtPurchase
@@ -121,7 +124,7 @@ function GetEachTransaction(props) {
   const [DailyTransaction, setDailyTransaction] = useState([]);
   const [mergedDataArray, setmergedDataArray] = useState([]);
   const [transactionTab, setTransactionTab] = useState(
-    ["sales", "purchase", "all"].includes(initialTab) ? initialTab : "all"
+    ["sales", "purchase", "all"].includes(initialTab) ? initialTab : "all",
   );
   const [paymentFilter, setPaymentFilter] = useState("all");
   const [page, setPage] = useState(1);
@@ -144,147 +147,105 @@ function GetEachTransaction(props) {
     }
   }, [initialTab]);
 
-  /**getDailyTransaction start here */
+  // Each API returns its own table shape. Map to the display shape used by
+  // the table below: Sales -> cashQty/creditQty, Purchase -> purchaseQty/unitCost,
+  // Ledger -> both sides in one row.
+  const mapRowToDisplay = (row) => {
+    const isPurchase =
+      row.transactionType === "purchase" ||
+      row.sourceType === "purchase" ||
+      row.purchaseId !== undefined;
+    const purchaseQty = Number(row.purchaseQty || 0);
+    const cashQty = Number(row.cashQty ?? row.salesQty ?? 0);
+    const creditQty = Number(row.creditQty ?? row.creditsalesQty ?? 0);
+    const unitCost = Number(row.unitCost || 0);
+    const unitPrice = Number(row.unitPrice || 0);
+    return {
+      ...row,
+      sourceType: isPurchase ? "purchase" : "sales",
+      dailySalesId: Number(row.saleId ?? row.purchaseId ?? row.transactionId),
+      purchaseQty: isPurchase ? purchaseQty : 0,
+      salesQty: isPurchase ? 0 : cashQty,
+      creditsalesQty: isPurchase ? 0 : creditQty,
+      unitCost: isPurchase ? unitCost : 0,
+      unitPrice: isPurchase ? 0 : unitPrice,
+      purchasePaymentType: row.purchasePaymentType || "",
+      debtDueDate: row.debtDueDate || null,
+      salesTypeValues: row.salesTypeValues || "",
+      creditPaymentDate: row.creditPaymentDate || null,
+      paymentType:
+        row.paymentType ||
+        (isPurchase ? "cash" : creditQty > 0 ? "credit" : "cash"),
+      transactionType: isPurchase ? "purchase" : "sales",
+    };
+  };
+
+  /** Load rows from /Sales, /Purchase, or /Ledger (All tab). */
   let getDailyTransaction = async (targetproductId) => {
     try {
-      // searchInput, currentDay;
-      let OB = {
-        currentDates: currentDay ? currentDay : Today,
+      const useDateRange = Boolean(
+        searchTarget &&
+        !["recent", "getLast10records", "getLastRecord"].includes(searchTarget),
+      );
+      const numericProductId =
+        Number(targetproductId) > 0
+          ? targetproductId
+          : Number(singleSalesInputValues?.ProductId) > 0
+            ? singleSalesInputValues.ProductId
+            : undefined;
+
+      let endpoint = "Ledger";
+      const params = {
         businessId,
-        productId: targetproductId || undefined,
-        businessName,
-        searchInput,
-        fromDate,
-        toDate,
-        searchTarget,
-        transactionType: transactionTab,
-        paymentType: paymentFilter,
-        limit: PAGE_SIZE,
         page,
+        limit: PAGE_SIZE,
       };
+      if (useDateRange) {
+        if (fromDate) params.fromDate = fromDate;
+        if (toDate) params.toDate = toDate;
+      }
+      if (numericProductId) params.productId = numericProductId;
+      if (searchInput) params.search = searchInput;
+
+      if (transactionTab === "sales") {
+        endpoint = "Sales";
+        params.paymentType =
+          paymentFilter === "credit" || paymentFilter === "cash"
+            ? paymentFilter
+            : "all";
+      } else if (transactionTab === "purchase") {
+        endpoint = "Purchase";
+        params.paymentType =
+          paymentFilter === "debt" || paymentFilter === "cash"
+            ? paymentFilter
+            : "all";
+      } else {
+        endpoint = "Ledger";
+        params.transactionType = "all";
+        params.paymentType = paymentFilter;
+      }
+
       setProcessing(true);
       setErrorsOrSuccess();
       setTransactionData((prev) => ({ TotalSales: 0, TotalPurchase: 0 }));
-      let responce = await api.get("Transaction/getTransactions", {
-        params: OB,
-      });
+      const responce = await api.get(endpoint, { params });
       setProcessing(false);
-      let mydata = responce.data.data;
-      setTotalRows(Number(responce.data.total || 0));
-      if (mydata == "Error") {
-        setErrorsOrSuccess(responce.data.Error);
+
+      if (responce.data.Message === "Error") {
+        setErrorsOrSuccess(responce.data.Error || "Unable to load data");
+        setDailyTransaction([]);
+        setmergedDataArray([]);
+        setTotalRows(0);
         return;
       }
-      const data = [...mydata].map(classifyTransactionRow);
-      // sort by registration date
-      data.sort((a, b) => {
-        return (
-          new Date(a.registeredTimeDaily) - new Date(b.registeredTimeDaily)
-        );
-      });
-      const mergedData = {};
-      data.forEach((current) => {
-        const { unitPrice, productRegistrationDate } = current;
-        const key = `${unitPrice}-${productRegistrationDate}`;
-
-        if (!mergedData[key]) {
-          mergedData[key] = { ...current };
-        } else {
-          mergedData[key].purchaseQty += current?.purchaseQty || 0;
-          mergedData[key].salesQty += current?.salesQty || 0;
-          mergedData[key].creditsalesQty += current?.creditsalesQty || 0;
-          mergedData[key].brokenQty += current?.brokenQty || 0;
-        }
-      });
-
-      setmergedDataArray(Object.values(mergedData));
-
-      if (mydata.length == 0) {
-        return setErrorsOrSuccess("There is no registered data on this date.");
-      }
-      let i = 0;
-      let Description = "",
-        productName = "",
-        brokenQty = 0,
-        productsIdList = [],
-        ProductId = "",
-        purchaseQty = 0,
-        creditSalesQty = 0,
-        salesQty = 0,
-        registrationDate = "",
-        prevProductId = 0,
-        dailySales = {},
-        productDetail = [],
-        creditDueDate = "",
-        creditPaymentDate = "",
-        salesTypeValues = "",
-        mydataLength = mydata.length,
-        registrationSource = "Single";
-      // collect same products to add qty
-      for (; i < mydataLength; i++) {
-        ProductId = mydata[i].ProductId;
-        creditDueDate = dailySales[`creditDueDate` + ProductId];
-        salesTypeValues = dailySales[`salesTypeValues` + ProductId];
-        creditSalesQty = Number(dailySales["creditSalesQty" + ProductId]);
-        salesQty = Number(dailySales["salesQuantity" + ProductId]);
-        purchaseQty = Number(dailySales["purchaseQty" + ProductId]);
-        brokenQty = Number(dailySales["wrickageQty" + ProductId]);
-        Description = dailySales["Description" + ProductId];
-        creditPaymentDate = dailySales["Description" + creditPaymentDate];
-        // return
-        if (
-          !creditPaymentDate ||
-          creditPaymentDate == undefined ||
-          creditPaymentDate == "null"
-        )
-          creditPaymentDate = "";
-        if (!creditDueDate) creditDueDate = "";
-        if (salesTypeValues == undefined) salesTypeValues = "";
-        if (isNaN(creditSalesQty)) creditSalesQty = 0;
-        if (isNaN(salesQty)) salesQty = 0;
-        if (isNaN(purchaseQty)) purchaseQty = 0;
-        if (isNaN(brokenQty)) brokenQty = 0;
-        if (isNaN(salesQty)) salesQty = 0;
-        if (Description == undefined) Description = "";
-
-        // return;
-        ////////////////////////////
-        creditPaymentDate += mydata[i].creditPaymentDate;
-        salesTypeValues += mydata[i].salesTypeValues + ", ";
-        creditSalesQty += mydata[i].creditsalesQty;
-        productName = mydata[i].productName;
-        Description += mydata[i].Description + " ";
-        brokenQty += mydata[i].brokenQty;
-        purchaseQty += mydata[i].purchaseQty;
-        registrationDate = mydata[i].registrationDate;
-        salesQty += mydata[i].salesQty;
-
-        dailySales["registrationSource" + ProductId] = registrationSource;
-        dailySales["creditPaymentDate" + ProductId] = creditPaymentDate;
-        dailySales[`creditDueDate` + ProductId] = creditDueDate;
-        dailySales[`salesTypeValues` + ProductId] = salesTypeValues;
-        dailySales["creditSalesQty" + ProductId] = creditSalesQty;
-        dailySales["salesQuantity" + ProductId] = salesQty;
-        dailySales["purchaseQty" + ProductId] = purchaseQty;
-        dailySales["wrickageQty" + ProductId] = brokenQty;
-        dailySales["Description" + ProductId] = Description;
-
-        // collect products id only
-        if (prevProductId != ProductId) {
-          productsIdList.push({
-            ProductId,
-          });
-        }
-        // to get last collection
-        productDetail[0] = {
-          productName: productName,
-          PurchaseQty: purchaseQty,
-          SalesQty: salesQty,
-          BrokenQty: brokenQty,
-        };
-        prevProductId = ProductId;
-      }
+      const rows = Array.isArray(responce.data.data) ? responce.data.data : [];
+      const data = rows.map(mapRowToDisplay);
+      setTotalRows(Number(responce.data.total || 0));
       setDailyTransaction(data);
+      setmergedDataArray(data);
+      if (data.length === 0) {
+        setErrorsOrSuccess("There is no registered data on this date.");
+      }
     } catch (error) {
       setProcessing(false);
       setErrorsOrSuccess(error.message);
@@ -379,31 +340,31 @@ function GetEachTransaction(props) {
       {!ExpandView && (
         <div>
           <Tabs
-                value={transactionTab}
-                onChange={handleTabChange}
-                variant="scrollable"
-                scrollButtons="auto"
-              >
-                <Tab value="sales" label="Sales" />
-                <Tab value="purchase" label="Purchases" />
-                <Tab value="all" label="All (audit)" />
-              </Tabs>
-              <Box sx={{ mt: 1, display: "flex", alignItems: "center", gap: 1 }}>
-                <Typography variant="body2">Payment:</Typography>
-                <Select
-                  size="small"
-                  value={paymentFilter}
-                  onChange={(event) => {
-                    setPaymentFilter(event.target.value);
-                    setPage(1);
-                  }}
-                >
-                  <MenuItem value="all">All</MenuItem>
-                  <MenuItem value="cash">Cash</MenuItem>
-                  <MenuItem value="credit">Credit</MenuItem>
-                  <MenuItem value="debt">Debt</MenuItem>
-                </Select>
-              </Box>
+            value={transactionTab}
+            onChange={handleTabChange}
+            variant="scrollable"
+            scrollButtons="auto"
+          >
+            <Tab value="sales" label="Sales" />
+            <Tab value="purchase" label="Purchases" />
+            <Tab value="all" label="All (audit)" />
+          </Tabs>
+          <Box sx={{ mt: 1, display: "flex", alignItems: "center", gap: 1 }}>
+            <Typography variant="body2">Payment:</Typography>
+            <Select
+              size="small"
+              value={paymentFilter}
+              onChange={(event) => {
+                setPaymentFilter(event.target.value);
+                setPage(1);
+              }}
+            >
+              <MenuItem value="all">All</MenuItem>
+              <MenuItem value="cash">Cash</MenuItem>
+              <MenuItem value="credit">Credit</MenuItem>
+              <MenuItem value="debt">Debt</MenuItem>
+            </Select>
+          </Box>
           {ErrorsOrSuccess && (
             <SuccessOrError
               request={ErrorsOrSuccess}
@@ -414,86 +375,86 @@ function GetEachTransaction(props) {
             <LinearProgress />
           ) : DailyTransaction.length > 0 ? (
             <div>
-                <br />
-                {showSalesColumns &&
-                  (openedBusiness == "myBusiness" ||
-                    employeeRole?.includes("Sales")) && (
-                    <div>
-                      Sales amount:-{" "}
-                      {CurrencyFormatter(netCahFlowValue.totalSalesRevenue)}
-                    </div>
-                  )}
+              <br />
+              {showSalesColumns &&
+                (openedBusiness == "myBusiness" ||
+                  employeeRole?.includes("Sales")) && (
+                  <div>
+                    Sales amount:-{" "}
+                    {CurrencyFormatter(netCahFlowValue.totalSalesRevenue)}
+                  </div>
+                )}
 
-                {showPurchaseColumns &&
-                  (openedBusiness == "myBusiness" ||
-                    employeeRole?.includes("Purchasing")) && (
-                    <div>
-                      Purchase cost:-{" "}
-                      {CurrencyFormatter(netCahFlowValue.totalCost)}
-                    </div>
-                  )}
+              {showPurchaseColumns &&
+                (openedBusiness == "myBusiness" ||
+                  employeeRole?.includes("Purchasing")) && (
+                  <div>
+                    Purchase cost:-{" "}
+                    {CurrencyFormatter(netCahFlowValue.totalCost)}
+                  </div>
+                )}
 
-                <div>
-                  <Checkbox
-                    checked={viewInTable}
-                    onChange={() => {
-                      setViewInTable(!viewInTable);
-                    }}
-                  />{" "}
-                  View in table
-                  <Checkbox
-                    onChange={() =>
-                      setviewEachTransactions(!viewEachTransactions)
-                    }
-                    checked={viewEachTransactions}
-                  />{" "}
-                  View Each Transaction
-                  {!viewInTable ? (
-                    <Grid container spacing={2}>
-                      {viewableData?.map((items, index) => {
-                        return (
-                          <Grid
-                            item
-                            xs={12}
-                            sm={6}
-                            md={3}
-                            key={"minimum_" + index}
+              <div>
+                <Checkbox
+                  checked={viewInTable}
+                  onChange={() => {
+                    setViewInTable(!viewInTable);
+                  }}
+                />{" "}
+                View in table
+                <Checkbox
+                  onChange={() =>
+                    setviewEachTransactions(!viewEachTransactions)
+                  }
+                  checked={viewEachTransactions}
+                />{" "}
+                View Each Transaction
+                {!viewInTable ? (
+                  <Grid container spacing={2}>
+                    {viewableData?.map((items, index) => {
+                      return (
+                        <Grid
+                          item
+                          xs={12}
+                          sm={6}
+                          md={3}
+                          key={"minimum_" + index}
+                        >
+                          <Paper
+                            sx={{
+                              padding: "40px 8%",
+                              // maxWidth: "280px",
+                            }}
                           >
-                            <Paper
-                              sx={{
-                                padding: "40px 8%",
-                                // maxWidth: "280px",
-                              }}
-                            >
-                              <div>
+                            {/* <div>
                                 <strong className="MuiTableCell-root">
                                   Product Name:{" "}
                                 </strong>
                                 {items.itemDetailInfo
                                   ? JSON.parse(items.itemDetailInfo).productName
                                   : ""}
-                              </div>
-                              <div>
-                                <strong>Registration Date: </strong>
-                                {DateFormatter(items.registeredTimeDaily)}
-                              </div>
-                              <div>
-                                <strong>Registered By:- </strong>
-                                {items.employeeName}
-                              </div>
-                              <div>
-                                <strong>Type: </strong>
-                                {typeChip(items)}
-                                <Chip
-                                  size="small"
-                                  variant="outlined"
-                                  sx={{ ml: 1 }}
-                                  label={items.paymentType}
-                                />
-                              </div>
-                              {showPurchaseColumns &&
-                                (openedBusiness == "myBusiness" ||
-                                  employeeRole?.includes("Purchasing")) && (
+                              </div> */}
+                            <div>
+                              <strong>Registration Date: </strong>
+                              {DateFormatter(items.registeredTimeDaily)}
+                            </div>
+                            <div>
+                              <strong>Registered By:- </strong>
+                              {items.employeeName}
+                            </div>
+                            <div>
+                              <strong>Type: </strong>
+                              {typeChip(items)}
+                              <Chip
+                                size="small"
+                                variant="outlined"
+                                sx={{ ml: 1 }}
+                                label={items.paymentType}
+                              />
+                            </div>
+                            {showPurchaseColumns &&
+                              (openedBusiness == "myBusiness" ||
+                                employeeRole?.includes("Purchasing")) && (
                                 <>
                                   <div>
                                     <strong>Purchase QTY: </strong>
@@ -528,15 +489,15 @@ function GetEachTransaction(props) {
                                     <strong>Total Cost:- </strong>
                                     <span>
                                       {CurrencyFormatter(
-                                        items.purchaseQty * items.unitCost
+                                        items.purchaseQty * items.unitCost,
                                       )}
                                     </span>
                                   </div>
                                 </>
                               )}
-                              {showSalesColumns &&
-                                (openedBusiness == "myBusiness" ||
-                                  employeeRole?.includes("Sales")) && (
+                            {showSalesColumns &&
+                              (openedBusiness == "myBusiness" ||
+                                employeeRole?.includes("Sales")) && (
                                 <>
                                   <div>
                                     <strong>Sales QTY: </strong>
@@ -550,18 +511,18 @@ function GetEachTransaction(props) {
                                   </div>
                                 </>
                               )}
-                              <div
-                                style={{
-                                  color: "white",
-                                  backgroundColor: "green",
-                                }}
-                              >
-                                <strong>Inventory: </strong>
-                                {items.inventoryItem}
-                              </div>
-                              {showSalesColumns &&
-                                (openedBusiness == "myBusiness" ||
-                                  employeeRole?.includes("Sales")) && (
+                            <div
+                              style={{
+                                color: "white",
+                                backgroundColor: "green",
+                              }}
+                            >
+                              <strong>Inventory: </strong>
+                              {items.inventoryItem}
+                            </div>
+                            {showSalesColumns &&
+                              (openedBusiness == "myBusiness" ||
+                                employeeRole?.includes("Sales")) && (
                                 <>
                                   <div>
                                     <strong>Unit Price: </strong>
@@ -572,111 +533,106 @@ function GetEachTransaction(props) {
                                     {CurrencyFormatter(
                                       items.unitPrice *
                                         (Number(items.creditsalesQty) +
-                                          Number(items.salesQty))
+                                          Number(items.salesQty)),
                                     )}
                                   </div>
                                 </>
                               )}
-                              {showSalesColumns && (
-                                <>
-                                  <div>
-                                    <strong>Payment Date: </strong>
-                                    {DateFormatter(items.creditPaymentDate)}
-                                  </div>
-                                  <div>
-                                    <strong>Sales Type : </strong>
-                                    {items.salesTypeValues}
-                                  </div>
-                                </>
+                            {showSalesColumns && (
+                              <>
+                                <div>
+                                  <strong>Payment Date: </strong>
+                                  {DateFormatter(items.creditPaymentDate)}
+                                </div>
+                                <div>
+                                  <strong>Sales Type : </strong>
+                                  {items.salesTypeValues}
+                                </div>
+                              </>
+                            )}
+                            {/* {(creditPaymentDate, creditsalesQty,)} */}
+                            <div>
+                              <strong>Broken QTY: </strong>
+                              {items.brokenQty}
+                            </div>
+                            <div>
+                              <strong>Description: </strong> {items.Description}
+                            </div>
+                            <div>
+                              <strong>files: </strong>{" "}
+                              {items.attachedFilesName ? (
+                                <a
+                                  href={
+                                    serverAddress +
+                                    "uploads/" +
+                                    items.attachedFilesName
+                                  }
+                                  // download={true}
+                                >
+                                  {" "}
+                                  {renderFilePreview(items?.attachedFilesName)}
+                                </a>
+                              ) : (
+                                "No file attached"
                               )}
-                              {/* {(creditPaymentDate, creditsalesQty,)} */}
-                              <div>
-                                <strong>Broken QTY: </strong>
-                                {items.brokenQty}
-                              </div>
-                              <div>
-                                <strong>Description: </strong>{" "}
-                                {items.Description}
-                              </div>
-                              <div>
-                                <strong>files: </strong>{" "}
-                                {items.attachedFilesName ? (
-                                  <a
-                                    href={
-                                      serverAddress +
-                                      "uploads/" +
-                                      items.attachedFilesName
-                                    }
-                                    // download={true}
-                                  >
-                                    {" "}
-                                    {renderFilePreview(
-                                      items?.attachedFilesName
-                                    )}
-                                  </a>
-                                ) : (
-                                  "No file attached"
-                                )}
-                              </div>
-                              <div>
-                                <strong>Actions: </strong>
-                                {openedBusiness !== "employersBusiness"
-                                  ? viewEachTransactions && (
-                                      <>
-                                        <IconButton
-                                          onClick={() => {
-                                            setShowDeleteConfirmationModal({
+                            </div>
+                            <div>
+                              <strong>Actions: </strong>
+                              {openedBusiness !== "employersBusiness"
+                                ? viewEachTransactions && (
+                                    <>
+                                      <IconButton
+                                        onClick={() => {
+                                          setShowDeleteConfirmationModal({
+                                            open: true,
+                                            Items: items,
+                                          });
+                                        }}
+                                        aria-label="delete"
+                                      >
+                                        <DeleteIcon color="error" />
+                                      </IconButton>
+                                      <IconButton
+                                        onClick={() => {
+                                          setEditSingleItem((previousState) => {
+                                            return {
+                                              ...previousState,
                                               open: true,
                                               Items: items,
-                                            });
-                                          }}
-                                          aria-label="delete"
-                                        >
-                                          <DeleteIcon color="error" />
-                                        </IconButton>
-                                        <IconButton
-                                          onClick={() => {
-                                            setEditSingleItem(
-                                              (previousState) => {
-                                                return {
-                                                  ...previousState,
-                                                  open: true,
-                                                  Items: items,
-                                                };
-                                              }
-                                            );
-                                          }}
-                                        >
-                                          <EditIcon color="info" />
-                                        </IconButton>
-                                      </>
-                                    )
-                                  : ""}
-                              </div>
-                            </Paper>
-                          </Grid>
-                        );
-                      })}
-                    </Grid>
-                  ) : (
-                    <TableContainer>
-                      <Table>
-                        <TableHead className="tableHeader">
-                          <TableRow>
-                            <TableCell>NO</TableCell>
-                            <TableCell className="thTitle">Type</TableCell>
-                            <TableCell className="thTitle">
-                              Product Name
-                            </TableCell>
-                            <TableCell className="thTitle">
-                              Transaction Date
-                            </TableCell>
-                            <TableCell className="thTitle">
-                              Registered by
-                            </TableCell>
-                            {showPurchaseColumns &&
-                              (openedBusiness == "myBusiness" ||
-                                employeeRole?.includes("Purchasing")) && (
+                                            };
+                                          });
+                                        }}
+                                      >
+                                        <EditIcon color="info" />
+                                      </IconButton>
+                                    </>
+                                  )
+                                : ""}
+                            </div>
+                          </Paper>
+                        </Grid>
+                      );
+                    })}
+                  </Grid>
+                ) : (
+                  <TableContainer>
+                    <Table>
+                      <TableHead className="tableHeader">
+                        <TableRow>
+                          <TableCell>NO</TableCell>
+                          <TableCell className="thTitle">Type</TableCell>
+                          <TableCell className="thTitle">
+                            Product Name
+                          </TableCell>
+                          <TableCell className="thTitle">
+                            Transaction Date
+                          </TableCell>
+                          <TableCell className="thTitle">
+                            Registered by
+                          </TableCell>
+                          {showPurchaseColumns &&
+                            (openedBusiness == "myBusiness" ||
+                              employeeRole?.includes("Purchasing")) && (
                               <>
                                 <TableCell className="thTitle">
                                   Purchase Qty{" "}
@@ -692,9 +648,9 @@ function GetEachTransaction(props) {
                                 </TableCell>
                               </>
                             )}
-                            {showSalesColumns &&
-                              (openedBusiness == "myBusiness" ||
-                                employeeRole?.includes("Sales")) && (
+                          {showSalesColumns &&
+                            (openedBusiness == "myBusiness" ||
+                              employeeRole?.includes("Sales")) && (
                               <>
                                 <TableCell className="thTitle">
                                   Sales Qty
@@ -718,53 +674,45 @@ function GetEachTransaction(props) {
                                 </TableCell>
                               </>
                             )}
-                            <TableCell className="thTitle">
-                              {" "}
-                              Inventory
-                            </TableCell>
-                            <TableCell className="thTitle">
-                              Broken Qty
-                            </TableCell>
-                            <TableCell className="thTitle">
-                              Description
-                            </TableCell>
-                            <TableCell>files</TableCell>
-                            {viewEachTransactions &&
-                              openedBusiness !== "employersBusiness" && (
-                                <TableCell className="thTitle">
-                                  {" "}
-                                  Update / Delete{" "}
-                                </TableCell>
-                              )}
-                          </TableRow>
-                        </TableHead>
-                        <TableBody>
-                          {viewableData?.map((items, index) => {
-                            return (
-                              <TableRow key={"detailes_" + index}>
-                                <TableCell>{index + 1}</TableCell>
-                                <TableCell>
-                                  {typeChip(items)}
-                                  <Chip
-                                    size="small"
-                                    variant="outlined"
-                                    sx={{ ml: 1 }}
-                                    label={items.paymentType}
-                                  />
-                                </TableCell>
-                                <TableCell>
-                                  {items.itemDetailInfo
-                                    ? JSON.parse(items.itemDetailInfo)
-                                        .productName
-                                    : ""}
-                                </TableCell>
-                                <TableCell>
-                                  {DateFormatter(items.registeredTimeDaily)}
-                                </TableCell>
-                                <TableCell>{items.employeeName}</TableCell>
-                                {showPurchaseColumns &&
-                                  (openedBusiness == "myBusiness" ||
-                                    employeeRole?.includes("Purchasing")) && (
+                          <TableCell className="thTitle"> Inventory</TableCell>
+                          <TableCell className="thTitle">Broken Qty</TableCell>
+                          <TableCell className="thTitle">Description</TableCell>
+                          <TableCell>files</TableCell>
+                          {viewEachTransactions &&
+                            openedBusiness !== "employersBusiness" && (
+                              <TableCell className="thTitle">
+                                {" "}
+                                Update / Delete{" "}
+                              </TableCell>
+                            )}
+                        </TableRow>
+                      </TableHead>
+                      <TableBody>
+                        {viewableData?.map((items, index) => {
+                          return (
+                            <TableRow key={"detailes_" + index}>
+                              <TableCell>{index + 1}</TableCell>
+                              <TableCell>
+                                {typeChip(items)}
+                                <Chip
+                                  size="small"
+                                  variant="outlined"
+                                  sx={{ ml: 1 }}
+                                  label={items.paymentType}
+                                />
+                              </TableCell>
+                              <TableCell>
+                                {items.itemDetailInfo
+                                  ? JSON.parse(items.itemDetailInfo).productName
+                                  : ""}
+                              </TableCell>
+                              <TableCell>
+                                {DateFormatter(items.registeredTimeDaily)}
+                              </TableCell>
+                              <TableCell>{items.employeeName}</TableCell>
+                              {showPurchaseColumns &&
+                                (openedBusiness == "myBusiness" ||
+                                  employeeRole?.includes("Purchasing")) && (
                                   <>
                                     <TableCell>{items.purchaseQty}</TableCell>
                                     <TableCell>
@@ -778,14 +726,14 @@ function GetEachTransaction(props) {
                                     </TableCell>
                                     <TableCell>
                                       {CurrencyFormatter(
-                                        items.purchaseQty * items.unitCost
+                                        items.purchaseQty * items.unitCost,
                                       )}
                                     </TableCell>{" "}
                                   </>
                                 )}
-                                {showSalesColumns &&
-                                  (openedBusiness == "myBusiness" ||
-                                    employeeRole?.includes("Sales")) && (
+                              {showSalesColumns &&
+                                (openedBusiness == "myBusiness" ||
+                                  employeeRole?.includes("Sales")) && (
                                   <>
                                     <TableCell>{items.salesQty}</TableCell>
                                     <TableCell>
@@ -804,7 +752,7 @@ function GetEachTransaction(props) {
                                       {CurrencyFormatter(
                                         (items.salesQty +
                                           items.creditsalesQty) *
-                                          items.unitPrice
+                                          items.unitPrice,
                                       )}
                                     </TableCell>
 
@@ -813,128 +761,128 @@ function GetEachTransaction(props) {
                                     </TableCell>
                                   </>
                                 )}{" "}
-                                <TableCell>{items.inventoryItem}</TableCell>
-                                {/* {(creditPaymentDate, creditsalesQty,)} */}
-                                <TableCell> {items.brokenQty} </TableCell>
-                                <TableCell> {items.Description}</TableCell>
-                                <TableCell>
-                                  {items?.attachedFilesName ? (
-                                    <a
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      style={{
-                                        textDecoration: "none",
-                                        height: "50px",
-                                        width: "50px",
-                                      }}
-                                      href={
-                                        serverAddress +
-                                        "uploads/" +
-                                        items?.attachedFilesName
-                                      }
-                                      download
-                                    >
-                                      {renderFilePreview(
-                                        items?.attachedFilesName
-                                      )}
-                                    </a>
-                                  ) : (
-                                    "No files attached"
-                                  )}
-                                </TableCell>
-                                <TableCell>
-                                  {openedBusiness !== "employersBusiness"
-                                    ? viewEachTransactions && (
-                                        <>
-                                          <ActionsToEachItems
-                                            data={{
-                                              items,
-                                              setShowDeleteConfirmationModal,
-                                              setEditSingleItem,
-                                              EditSingleItem,
-                                              ShowDeleteConfirmationModal,
-                                            }}
-                                          />
-                                          {/* <MoreVert /> */}
-                                        </>
-                                      )
-                                    : ""}
-                                </TableCell>
-                              </TableRow>
-                            );
-                          })}
-                          <TableRow>
-                            <TableCell colSpan={6}></TableCell>
-                          </TableRow>
-                        </TableBody>
-                      </Table>
-                    </TableContainer>
+                              <TableCell>{items.inventoryItem}</TableCell>
+                              {/* {(creditPaymentDate, creditsalesQty,)} */}
+                              <TableCell> {items.brokenQty} </TableCell>
+                              <TableCell> {items.Description}</TableCell>
+                              <TableCell>
+                                {items?.attachedFilesName ? (
+                                  <a
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    style={{
+                                      textDecoration: "none",
+                                      height: "50px",
+                                      width: "50px",
+                                    }}
+                                    href={
+                                      serverAddress +
+                                      "uploads/" +
+                                      items?.attachedFilesName
+                                    }
+                                    download
+                                  >
+                                    {renderFilePreview(
+                                      items?.attachedFilesName,
+                                    )}
+                                  </a>
+                                ) : (
+                                  "No files attached"
+                                )}
+                              </TableCell>
+                              <TableCell>
+                                {openedBusiness !== "employersBusiness"
+                                  ? viewEachTransactions && (
+                                      <>
+                                        <ActionsToEachItems
+                                          data={{
+                                            items,
+                                            setShowDeleteConfirmationModal,
+                                            setEditSingleItem,
+                                            EditSingleItem,
+                                            ShowDeleteConfirmationModal,
+                                          }}
+                                        />
+                                        {/* <MoreVert /> */}
+                                      </>
+                                    )
+                                  : ""}
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })}
+                        <TableRow>
+                          <TableCell colSpan={6}></TableCell>
+                        </TableRow>
+                      </TableBody>
+                    </Table>
+                  </TableContainer>
+                )}
+                <Box sx={{ display: "flex", justifyContent: "center" }}>
+                  {!Processing ? (
+                    <div style={{ width: "600px", margin: "auto" }}>
+                      <ExportToExcel
+                        data={DailyTransaction}
+                        target="dailySales"
+                      />
+                    </div>
+                  ) : (
+                    <>
+                      <ButtonProcessing />
+                      <LinearProgress />
+                    </>
                   )}
-                  <Box sx={{ display: "flex", justifyContent: "center" }}>
-                    {!Processing ? (
-                      <div style={{ width: "600px", margin: "auto" }}>
-                        <ExportToExcel
-                          data={DailyTransaction}
-                          target="dailySales"
-                        />
-                      </div>
-                    ) : (
-                      <>
-                        <ButtonProcessing />
-                        <LinearProgress />
-                      </>
-                    )}
-                  </Box>
-                  <Box
-                    sx={{
-                      display: "flex",
-                      justifyContent: "center",
-                      alignItems: "center",
-                      gap: 2,
-                      my: 1,
-                    }}
+                </Box>
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    gap: 2,
+                    my: 1,
+                  }}
+                >
+                  <Button
+                    size="small"
+                    disabled={page <= 1 || Processing}
+                    onClick={() => setPage((current) => current - 1)}
                   >
-                    <Button
-                      size="small"
-                      disabled={page <= 1 || Processing}
-                      onClick={() => setPage((current) => current - 1)}
-                    >
-                      Previous
-                    </Button>
-                    <Typography variant="body2">
-                      Page {page} of {totalPages} ({totalRows} transactions)
-                    </Typography>
-                    <Button
-                      size="small"
-                      disabled={page >= totalPages || Processing}
-                      onClick={() => setPage((current) => current + 1)}
-                    >
-                      Next
-                    </Button>
-                  </Box>
-                </div>
+                    Previous
+                  </Button>
+                  <Typography variant="body2">
+                    Page {page} of {totalPages} ({totalRows} transactions)
+                  </Typography>
+                  <Button
+                    size="small"
+                    disabled={page >= totalPages || Processing}
+                    onClick={() => setPage((current) => current + 1)}
+                  >
+                    Next
+                  </Button>
+                </Box>
+              </div>
 
-                {/*ModalToEditEachTransaction  */}
-                {EditSingleItem.open && (
-                  <ModalToEditEachTransaction
-                    Data={{
-                      EditSingleItem,
-                      setEditSingleItem,
-                      setErrorsOrSuccess,
-                      getDailyTransaction: getDailyTransaction,
-                    }}
-                  />
-                )}
-                {/* modal to delete items */}
-                {ShowDeleteConfirmationModal.open && (
-                  <ModalTodeleteEachTransaction
-                    getDailyTransaction={getDailyTransaction}
-                    setShowDeleteConfirmationModal={
-                      setShowDeleteConfirmationModal
-                    }
-                    ShowDeleteConfirmationModal={ShowDeleteConfirmationModal}
-                  />
-                )}
+              {/*ModalToEditEachTransaction  */}
+              {EditSingleItem.open && (
+                <ModalToEditEachTransaction
+                  Data={{
+                    EditSingleItem,
+                    setEditSingleItem,
+                    setErrorsOrSuccess,
+                    getDailyTransaction: getDailyTransaction,
+                  }}
+                />
+              )}
+              {/* modal to delete items */}
+              {ShowDeleteConfirmationModal.open && (
+                <ModalTodeleteEachTransaction
+                  getDailyTransaction={getDailyTransaction}
+                  setShowDeleteConfirmationModal={
+                    setShowDeleteConfirmationModal
+                  }
+                  ShowDeleteConfirmationModal={ShowDeleteConfirmationModal}
+                />
+              )}
             </div>
           ) : (
             <Chip

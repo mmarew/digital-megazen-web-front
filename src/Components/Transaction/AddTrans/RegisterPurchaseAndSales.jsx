@@ -104,27 +104,84 @@ function RegisterPurchaseAndSales({ data }) {
         return;
       }
       setProcessing(true);
-      // Build a fresh FormData for every submit so stale values from a prior
-      // transaction (especially salesType) can never leak into this request.
-      const submitData = new FormData();
-      if (attachedFileRef.current) {
-        submitData.set("selectedFile", attachedFileRef.current);
-      }
-      submitData.set("items", JSON.stringify(items));
-      submitData.set("businessId", localStorage.getItem("businessId"));
-      Object.entries(formInputValues).forEach(([key, value]) => {
-        if (value !== null && value !== undefined && value !== "") {
-          submitData.set(key, value);
-        }
-      });
-      // Explicitly set the sales type from current state (never from stale FormData).
-      submitData.set("salesType", formInputValues.salesType);
+      const businessId = localStorage.getItem("businessId");
+      const purchaseQty = Number(formInputValues.purchaseQty || 0);
+      const rawSalesQty = Number(formInputValues.salesQty || 0);
+      const isCredit = formInputValues.salesType === "On credit";
+      const mainProductId = items?.mainProductId ?? items?.ProductId;
+      const itemDetailInfo = JSON.stringify(items);
 
-      let responce = await api.post(
-        serverAddress + "Transaction/registerSinglesalesTransaction/",
-        submitData
+      const buildCommon = () => {
+        const fd = new FormData();
+        fd.set("businessId", businessId);
+        fd.set("ProductId", items.ProductId);
+        if (mainProductId) fd.set("mainProductId", mainProductId);
+        fd.set("registeredTimeDaily", formInputValues.selectedDate);
+        fd.set("itemDetailInfo", itemDetailInfo);
+        if (formInputValues.Description) {
+          fd.set("Description", formInputValues.Description);
+        }
+        return fd;
+      };
+
+      const requests = [];
+      if (purchaseQty > 0) {
+        const purchaseData = buildCommon();
+        purchaseData.set("purchaseQty", purchaseQty);
+        purchaseData.set("brokenQty", Number(formInputValues.brokenQty || 0));
+        purchaseData.set(
+          "unitCost",
+          formInputValues.useNewCost
+            ? formInputValues.newUnitCost
+            : items.productsUnitCost
+        );
+        purchaseData.set(
+          "purchasePaymentType",
+          formInputValues.purchasePaymentType || "On cash"
+        );
+        if (formInputValues.debtDueDate) {
+          purchaseData.set("debtDueDate", formInputValues.debtDueDate);
+        }
+        if (attachedFileRef.current) {
+          purchaseData.set("selectedFile", attachedFileRef.current);
+        }
+        requests.push(api.post("Purchase", purchaseData));
+      }
+      if (rawSalesQty > 0) {
+        const saleData = buildCommon();
+        saleData.set("cashQty", isCredit ? 0 : rawSalesQty);
+        saleData.set("creditQty", isCredit ? rawSalesQty : 0);
+        saleData.set(
+          "brokenQty",
+          purchaseQty > 0 ? 0 : Number(formInputValues.brokenQty || 0)
+        );
+        saleData.set(
+          "unitPrice",
+          formInputValues.useNewPrice
+            ? formInputValues.unitPrice
+            : items.productsUnitPrice
+        );
+        saleData.set("salesTypeValues", formInputValues.salesType || "On cash");
+        if (isCredit && formInputValues.creditPaymentDate) {
+          saleData.set("creditPaymentDate", formInputValues.creditPaymentDate);
+        }
+        if (!attachedFileRef.current && requests.length === 0) {
+          // no file
+        } else if (attachedFileRef.current && requests.length === 0) {
+          saleData.set("selectedFile", attachedFileRef.current);
+        }
+        requests.push(api.post("Sales", saleData));
+      }
+      if (requests.length === 0) {
+        setProcessing(false);
+        setErrorsOrSuccess("Enter purchase quantity or sales quantity");
+        return;
+      }
+
+      const responses = await Promise.all(requests);
+      const success = responses.some(
+        (res) => res.data && res.data.Message === "Success"
       );
-      // navigate("/waitting");
       setTimeout(() => {
         navigate("/OpenBusiness/transaction/");
       });
@@ -132,7 +189,7 @@ function RegisterPurchaseAndSales({ data }) {
       setformInputValues({ ...inputData }); // Reset the form values to default
       setProcessing(false);
 
-      if (responce.data.data === "success") {
+      if (success) {
         setErrorsOrSuccess("SUCCESS");
         handleClose();
         // reset data to hide search form, buy,expences and sales records
@@ -156,6 +213,8 @@ function RegisterPurchaseAndSales({ data }) {
             };
           });
         });
+      } else {
+        setErrorsOrSuccess("Transaction was not registered");
       }
     } catch (error) {
       setProcessing(false);

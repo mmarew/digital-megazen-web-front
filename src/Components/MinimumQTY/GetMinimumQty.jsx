@@ -37,17 +37,15 @@ function GetMinimumQty({ setFetchedDataLength }) {
     try {
       setShowProgressBar(true);
       seterrorsVsSuccess({ Message: "", Detail: "" });
-      let response = await api.post(serverAddress + "GetMinimumQty/", {
-        businessName,
-        businessId,
+      const response = await api.get("Balance/stock", {
+        params: { businessId },
       });
       setShowProgressBar(false);
-      let { data } = response.data;
-
-      if (data === `you are not owner of this business`) {
-        alert(data);
-        data = [];
+      if (response.data.Message === "Error") {
+        setMinimumQty({ ...MinimumQty, progress: "done", data: [] });
+        return;
       }
+      const data = response.data.data || [];
       setFetchedDataLength(data.length);
       setMinimumQty({ ...MinimumQty, progress: "done", data });
     } catch (error) {

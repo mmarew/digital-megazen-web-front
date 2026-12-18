@@ -50,58 +50,90 @@ function AddTotalSales({ Time }) {
   let sendFormDataToServer = async (e, ProductId) => {
     e.preventDefault();
     setProcessing(true);
-    let dates = CollectedProducts.dates;
-    CollectedProducts.ProductId = ProductId;
+    const dates = CollectedProducts.dates;
     if (dates == undefined) {
       alert("Date is not selected");
+      setProcessing(false);
       return;
     }
-    let copy = [];
-    CollectedProducts.ProductsList.map((items) => {
-      if (ProductId == items.ProductId) copy.push(items);
-    });
+    const product =
+      (CollectedProducts.ProductsList || []).find(
+        (item) => String(item.ProductId) === String(ProductId)
+      ) || {};
+    const num = (key) =>
+      Number(CollectedProducts[`${key}${ProductId}`] ?? 0) || 0;
+    const salesQtyInput = num("salesQuantity");
+    const purchaseQty = num("purchaseQty");
+    const brokenQty = num("wrickageQty");
+    const salesTypeValues =
+      CollectedProducts[`salesTypeValues${ProductId}`] || "On cash";
+    const creditDueDate = CollectedProducts[`creditDueDate${ProductId}`];
+    const Description = CollectedProducts[`Description${ProductId}`] || "";
+    const businessId = BusinessId;
+    const isCredit = salesTypeValues === "On credit";
 
-    let copyOfCollection = { ...CollectedProducts };
-    copyOfCollection.ProductsList = copy;
+    const common = {
+      businessId,
+      ProductId: Number(ProductId),
+      mainProductId: product.mainProductId || Number(ProductId),
+      registeredTimeDaily: dates,
+      Description,
+      itemDetailInfo: JSON.stringify({
+        registrationSource: "Total",
+        productName: product.productName,
+        productsUnitPrice: product.productsUnitPrice,
+        productsUnitCost: product.productsUnitCost,
+      }),
+    };
 
-    let salesTypeValues = copyOfCollection["salesTypeValues" + ProductId];
-    // If Sales is on credit, salesQuantity must be 0 and creditSalesQty must take value of  salesQuantity it is done in the following code
-    if (salesTypeValues == "On credit") {
-      copyOfCollection["creditSalesQty" + ProductId] =
-        copyOfCollection["salesQuantity" + ProductId];
-      copyOfCollection["salesQuantity" + ProductId] = 0;
-    }
-    // registrationSource
-    copyOfCollection["registrationSource" + ProductId] = "Total";
-    // return;
-    copyOfCollection.token = token;
-    copyOfCollection.businessId = BusinessId;
-    let response = await api.post(
-      serverAddress + "registerTransaction/",
-      copyOfCollection
-    );
-    // setProcessing(false);
-    setProcessing(false);
-    // salesTypeValues;
-    let datas = response.data.data;
-    if (datas == "This is already registered") {
-      alert(
-        "Your data is not registered, because on this date data is already registered"
+    const requests = [];
+    if (purchaseQty > 0) {
+      requests.push(
+        api.post("Purchase", {
+          ...common,
+          purchaseQty,
+          brokenQty,
+          unitCost: product.productsUnitCost ?? 0,
+          purchasePaymentType: "On cash",
+        })
       );
-    } else if (datas == "data is registered successfully") {
-      if (response.data.previouslyRegisteredData.length > 0) {
-        alert(
-          "some of your data is not registered but some of your data are registered well. so if u want to change saved datas please  try to search and make update on those data which are not registered now. "
-        );
-        return;
+    }
+    if (salesQtyInput > 0) {
+      requests.push(
+        api.post("Sales", {
+          ...common,
+          cashQty: isCredit ? 0 : salesQtyInput,
+          creditQty: isCredit ? salesQtyInput : 0,
+          brokenQty: purchaseQty > 0 ? 0 : brokenQty,
+          unitPrice: product.productsUnitPrice ?? 0,
+          salesTypeValues,
+          ...(isCredit && creditDueDate
+            ? { creditPaymentDate: creditDueDate }
+            : {}),
+        })
+      );
+    }
+    if (requests.length === 0) {
+      setProcessing(false);
+      alert("Enter purchase quantity or sales quantity");
+      return;
+    }
+
+    try {
+      const responses = await Promise.all(requests);
+      const allOk = responses.every(
+        (res) => res.data && res.data.Message === "Success"
+      );
+      if (allOk) {
+        alert("successfully registered. Thank you.");
+        setOpen(false);
+      } else {
+        alert("Some data could not be registered. Please check and try again.");
       }
-      alert("successfully registered. Thank you.");
-      setOpen(false);
-    } else if (datas == "allDataAreRegisteredBefore") {
-      alert(
-        "These data are not registered now. Because these are registered before. Thank you. "
-      );
+    } catch (error) {
+      alert(error.message || "Unable to register");
     }
+    setProcessing(false);
   };
   useEffect(() => {
     setCollectedProducts({ ...CollectedProducts, dates: selectedTime });

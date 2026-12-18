@@ -6,7 +6,6 @@ import {
   DialogContentText,
   DialogTitle,
   Button,
-  TextField,
 } from "@mui/material";
 import { useState } from "react";
 import api from "../../../api/client.js";
@@ -19,26 +18,29 @@ function ModalTodeleteEachTransaction({
   let token = localStorage.getItem("storeToken");
   let serverAddress = localStorage.getItem("targetUrl");
   const [Processing, setProcessing] = useState(false);
-  const [userPassword, setUserPasswords] = useState(null);
   const [Errors, setErrors] = useState(null);
   const deleteDailyTransaction = async (items) => {
     try {
+      const isPurchase =
+        items.sourceType === "purchase" ||
+        items.transactionType === "purchase";
+      const id = items.saleId ?? items.purchaseId ?? items.dailySalesId;
+      const businessId = localStorage.getItem("businessId");
+      const endpoint = isPurchase ? "Purchase" : "Sales";
       setProcessing(true);
-      const response = await api.post(
-        serverAddress + "Transaction/deleteDailyTransaction",
-        { ...items, userPassword }
+      const response = await api.delete(
+        serverAddress + `${endpoint}/${id}?businessId=${businessId}`
       );
       setProcessing(false);
       setShowDeleteConfirmationModal({
         open: false,
         Items: {},
       });
-      const { data } = response.data;
       await getDailyTransaction(items.ProductId);
-      if (data === "success") {
+      if (response.data.Message === "Success") {
         setErrors("You have deleted data successfully");
       } else {
-        setErrors("Unknown error");
+        setErrors(response.data.Error || "Unknown error");
       }
       setErrors(null);
     } catch (error) {
@@ -65,18 +67,6 @@ function ModalTodeleteEachTransaction({
               deleteDailyTransaction(ShowDeleteConfirmationModal.Items);
             }}
           >
-            <label>Please Enter password bellow</label>
-            <TextField
-              value={userPassword}
-              name="userPassword"
-              onChange={(e) => {
-                setUserPasswords(e.target.value);
-                setErrors(null);
-              }}
-              required
-              fullWidth
-              type="password"
-            />
             <DialogActions>
               {Processing ? (
                 <Button disabled>Processing</Button>
