@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Button, Modal, Backdrop, Fade } from "@mui/material";
 import { TextField } from "@mui/material";
 import { useEffect } from "react";
-import axios from "axios";
+import api from "../../api/client.js";
 import SuccessOrError from "../Body/Others/SuccessOrError";
 // Define custom styles for the modal
 const MyModal = ({ removeModal, employeeId, getBusinessEmployee }) => {
@@ -28,7 +28,7 @@ const MyModal = ({ removeModal, employeeId, getBusinessEmployee }) => {
     e.preventDefault();
     try {
       setProcessing(true);
-      let response = await axios.post(serverAddress + "removeEmployees/", {
+      let response = await api.post(serverAddress + "removeEmployees/", {
         employeeId,
         token: localStorage.getItem("storeToken"),
         userPassword,

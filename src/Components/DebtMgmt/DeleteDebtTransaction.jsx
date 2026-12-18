@@ -1,5 +1,5 @@
 import { Box, Button, Modal, TextField, Typography } from "@mui/material";
-import axios from "axios";
+import api from "../../api/client.js";
 import React, { useState } from "react";
 import ErrorHandler from "../Utilities/ErrorHandler";
 
@@ -20,7 +20,7 @@ function DeleteDebtTransaction({ data }) {
       setProcessing(true);
       e.preventDefault();
       seterrorsVsSuccess({ Message: null, Detail: null });
-      let responces = await axios.delete(
+      let responces = await api.delete(
         serverAddress + "debt/deleteDebtData",
         {
           data: {

@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "../../api/client.js";
 import React, { useState } from "react";
 import currentDates from "../Body/Date/currentDate";
 import "../Costs/AddCostItems.css";
@@ -47,7 +47,7 @@ function AddExpencesItems(props) {
     try {
       resetUsestate([setErrors, setSuccess]);
       setProcessing(true);
-      let response = await axios.post(
+      let response = await api.post(
         serverAddress + "Expences/AddExpencesItems/",
         data
       );

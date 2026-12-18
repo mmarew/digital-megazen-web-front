@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "../../../api/client.js";
 import ErrorHandler from "../../Utilities/ErrorHandler";
 
 const GetRegisterableItems = async (setErrorsOrSuccess) => {
@@ -7,7 +7,7 @@ const GetRegisterableItems = async (setErrorsOrSuccess) => {
     const businessId = localStorage.getItem("businessId");
     const businessName = localStorage.getItem("businessName");
     const serverAddress = localStorage.getItem("targetUrl");
-    const response = await axios.post(
+    const response = await api.post(
       `${serverAddress}products/getRegistrableProducts/`,
       {
         token,

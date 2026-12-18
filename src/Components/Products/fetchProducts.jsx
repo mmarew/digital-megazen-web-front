@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "../../api/client.js";
 let fetchProducts = async () => {
   let serverAddress = localStorage.getItem("targetUrl");
   let businessId = localStorage.getItem("businessId");
@@ -6,7 +6,7 @@ let fetchProducts = async () => {
   if (!token) return { Message: "Fail", data: "Login First" };
   if (!businessId) return { Message: "Fail", data: "Login First" };
   try {
-    let response = await axios.get(serverAddress + "products/searchProducts", {
+    let response = await api.get(serverAddress + "products/searchProducts", {
       params: { token, businessId },
     });
     let copy = [];

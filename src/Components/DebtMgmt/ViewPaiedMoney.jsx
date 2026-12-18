@@ -16,7 +16,7 @@ import React, { useState } from "react";
 import { DateFormatter } from "../Body/Date/currentDate";
 import { Close, Message } from "@mui/icons-material";
 import ErrorHandler from "../Utilities/ErrorHandler";
-import axios from "axios";
+import api from "../../api/client.js";
 import renderFilePreview from "../Utilities/filesViewer/fileViewer";
 function ViewPaiedMoney({ data }) {
   const [successOrErrors, setSuccessOrErrors] = useState({
@@ -41,7 +41,7 @@ function ViewPaiedMoney({ data }) {
     try {
       setSuccessOrErrors({ Message: null, Detail: null });
       setProcessing(true);
-      let responces = await axios.post(
+      let responces = await api.post(
         serverAddress + "debt/deletePaidMoneyData",
         {
           userPassword,

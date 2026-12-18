@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../../api/client.js";
 import SearchCostsCss from "../Costs/SearchCosts.module.css";
 import { Button, LinearProgress, TableContainer } from "@mui/material";
 import { ButtonProcessing } from "../Utilities/Utility";
@@ -33,7 +33,7 @@ function SearchExpencesItem({ setSearchTypeValueError, InputValue }) {
   let getExpencesLists = async () => {
     try {
       setProcessing(true);
-      const responce = await axios.get(serverAddress + "getexpencesLists", {
+      const responce = await api.get(serverAddress + "getexpencesLists", {
         params: {
           token: Token,
           businessId: businessId,

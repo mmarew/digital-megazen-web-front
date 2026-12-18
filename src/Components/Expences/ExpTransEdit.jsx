@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import TextField from "@mui/material/TextField";
 import { Box, Modal, Button } from "@mui/material";
-import axios from "axios";
+import api from "../../api/client.js";
 import { useEffect } from "react";
 import { ButtonProcessing } from "../Utilities/Utility";
 function ExpTransEdit({
@@ -45,7 +45,7 @@ function ExpTransEdit({
     });
     try {
       setProcessing(true);
-      let Res = await axios.post(
+      let Res = await api.post(
         serverAddress + "Expences/updateMyexpencesList",
         collectedData,
         {

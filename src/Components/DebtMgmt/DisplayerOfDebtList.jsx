@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "../../api/client.js";
 import React, { useEffect, useState } from "react";
 import ErrorHandler from "../Utilities/ErrorHandler";
 import {
@@ -21,7 +21,7 @@ export let getDebtData = async (searchTarget) => {
   let businessName = localStorage.getItem("businessName");
   let businessId = localStorage.getItem("businessId");
 
-  let responce = await axios.get(
+  let responce = await api.get(
     serverAddress +
       "debt/getDebtData?token=" +
       token +

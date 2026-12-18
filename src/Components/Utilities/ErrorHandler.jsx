@@ -9,17 +9,31 @@ function ErrorHandler(error, setErrorsOrSuccess) {
       error.response.status === 401 ||
       error.response.status === 400
     ) {
-      // Not found error
-      let errors = error?.response?.data?.Error;
+      const data = error?.response?.data || {};
       let Detail = "";
+      if (data.message) Detail = data.message;
+      else if (data.error) Detail = data.error;
+      else if (data.Error) Detail = data.Error;
+      else if (Array.isArray(data.errors) && data.errors.length) {
+        Detail = data.errors
+          .map((e) => e.message || `${e.field}: invalid`)
+          .join(", ");
+      } else if (data.data && typeof data.data === "string") {
+        Detail = data.data;
+      } else {
+        Detail = `Status: ${error.response.status}, ${error.response.statusText}`;
+      }
 
-      if (errors) {
-        Detail = "Errors: " + errors;
-      } else
-        Detail = `Status: ${error.response.status}, ${error.response.statusText} `;
       setErrorsOrSuccess({
-        Message: "Not Found",
-        Detail: Detail,
+        Message:
+          error.response.status === 401
+            ? "Unauthorized"
+            : error.response.status === 403
+              ? "Permission denied"
+              : error.response.status === 404
+                ? "Not Found"
+                : "Request failed",
+        Detail,
       });
     } else {
       let Detail = `Status: ${error.response.status}, ${error.response.statusText}`;

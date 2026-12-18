@@ -12,7 +12,7 @@ import React, { useState } from "react";
 import CloseIcon from "@mui/icons-material/Close";
 import singleSalesCss from "../../../CSS/AddSingleSales.module.css";
 import CurrencyFormatter, { ButtonProcessing } from "../../Utilities/Utility";
-import axios from "axios";
+import api from "../../../api/client.js";
 import { DateFormatter } from "../../Body/Date/currentDate";
 function ModalToEditEachTransaction({ Data }) {
   let token = localStorage.getItem("storeToken"),
@@ -44,7 +44,7 @@ function ModalToEditEachTransaction({ Data }) {
 
       formData.set("token", token);
       setProcessing(true);
-      const response = await axios.put(
+      const response = await api.put(
         serverAddress + "Transaction/updateDailyTransactions",
         formData,
         {

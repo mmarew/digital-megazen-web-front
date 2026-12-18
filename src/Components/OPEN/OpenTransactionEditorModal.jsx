@@ -10,7 +10,7 @@ import {
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import { DateFormatter } from "../Body/Date/currentDate";
-import axios from "axios";
+import api from "../../api/client.js";
 import { ButtonProcessing } from "../utility/Utility";
 
 function OpenTransactionEditorModal({

@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "../../api/client.js";
 import "./AddProducts.css";
 import React, { useState } from "react";
 import currentDates from "../Body/Date/currentDate";
@@ -42,7 +42,7 @@ const AddProducts = () => {
       setErrorsVsSuccess(null);
       setProcessing(true);
       FormData.productRegistrationDate = currentDates();
-      let response = await axios.post(
+      let response = await api.post(
         serverAddress + "products/addProducts/",
         FormData
       );

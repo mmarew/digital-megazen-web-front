@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "../../api/client.js";
 import React, { useEffect, useState } from "react";
 import {
   Button,
@@ -35,7 +35,7 @@ function EmployeeView() {
 
   const getBusinessEmployee = async () => {
     try {
-      const response = await axios.post(
+      const response = await api.post(
         serverAddress + "getBusinessEmployee/",
         {
           businessId,

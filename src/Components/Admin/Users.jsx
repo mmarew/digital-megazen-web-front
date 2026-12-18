@@ -1,5 +1,5 @@
 import { Table, TableCell, TableRow } from "@mui/material";
-import axios from "axios";
+import api from "../../api/client.js";
 import React, { useEffect, useState } from "react";
 
 function Users() {
@@ -13,7 +13,7 @@ function Users() {
   let getUsers = async () => {
     // alert(serverAddress);
     try {
-      let Users = await axios.get(serverAddress + "admin/admin__getUsers", {});
+      let Users = await api.get(serverAddress + "admin/admin__getUsers", {});
 
       setUsers(Users.data.data);
     } catch (error) {}

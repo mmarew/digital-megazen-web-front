@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../../../api/client.js";
 import {
   Box,
   Chip,
@@ -110,7 +110,7 @@ function SearchExpenceTransaction() {
     setexpencesData([]);
     setProcessing(true);
     try {
-      let results = await axios.get(
+      let results = await api.get(
         serverAddress + "Expences/getExpTransactions",
         {
           params: {

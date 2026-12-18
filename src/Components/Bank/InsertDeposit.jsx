@@ -2,7 +2,7 @@ import { Button, Paper, TextField } from "@mui/material";
 import { v4 as uuidv4 } from "uuid";
 import React, { useEffect, useState } from "react";
 import currentDates from "../Body/Date/currentDate";
-import axios from "axios";
+import api from "../../api/client.js";
 import ErrorHandler from "../Utilities/ErrorHandler";
 import SuccessOrError from "../Body/Others/SuccessOrError";
 import { useNavigate } from "react-router-dom";
@@ -43,7 +43,7 @@ function InsertDeposite() {
       };
       setErrorsOrSuccesses({ Message: "", Detail: "" });
       setProcessing(true);
-      let Responces = await axios.post(
+      let Responces = await api.post(
         serverAddress + "bankDeposit/registerDeposit",
         formData,
         config

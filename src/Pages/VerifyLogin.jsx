@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "../api/client.js";
 import DecodeJWT from "../Components/Utilities/DecodeJWT";
 import { ConsumeableContext } from "../Components/Body/UserContext/UserContext";
 async function VerifyLogin() {
@@ -12,7 +12,7 @@ async function VerifyLogin() {
   ) {
     return null;
   }
-  let response = await axios.post(serverAddress + "Login/verifyLogin/", {
+  let response = await api.post(serverAddress + "Login/verifyLogin/", {
     token: savedToken,
   });
 

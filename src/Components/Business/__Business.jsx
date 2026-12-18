@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "../../api/client.js";
 let serverAddress = localStorage.getItem("targetUrl");
 
 let token = localStorage.getItem("storeToken");
@@ -8,7 +8,7 @@ let RemoveMyEmployeersBusiness = async (
   BusinessName,
   getBusiness
 ) => {
-  let responce = await axios.post(`${serverAddress}removeEmployeersBusiness/`, {
+  let responce = await api.post(`${serverAddress}removeEmployeersBusiness/`, {
     token,
     BusinessID,
     ownerId,

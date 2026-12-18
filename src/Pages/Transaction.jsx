@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "../api/client.js";
 import React, { useEffect, useState } from "react";
 import "../CSS/Transaction.css";
 import currentDates from "../Components/Body/Date/currentDate";
@@ -44,7 +44,7 @@ export default function Transaction() {
   });
   let updateCosts = async (ids) => {
     FormData.ids = ids;
-    let updateResponse = await axios.post(serverAddress + "updateBusiness/", {
+    let updateResponse = await api.post(serverAddress + "updateBusiness/", {
       ...FormData,
     });
     if (updateResponse.data.data == "updated well") {
@@ -70,7 +70,7 @@ export default function Transaction() {
       return;
     }
     ob.businessName = businessName;
-    let response = await axios.post(serverAddress + "ViewTransactions/", ob);
+    let response = await api.post(serverAddress + "ViewTransactions/", ob);
     let arrayData = response.data.salesTransaction;
     let expenses = response.data.expenseTransaction;
     let exp = expenses?.reduce((a, c) => {

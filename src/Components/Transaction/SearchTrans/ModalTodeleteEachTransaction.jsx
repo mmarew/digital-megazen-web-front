@@ -9,7 +9,7 @@ import {
   TextField,
 } from "@mui/material";
 import { useState } from "react";
-import axios from "axios";
+import api from "../../../api/client.js";
 import SuccessOrError from "../../Body/Others/SuccessOrError";
 function ModalTodeleteEachTransaction({
   getDailyTransaction,
@@ -25,7 +25,7 @@ function ModalTodeleteEachTransaction({
     try {
       items.token = token;
       setProcessing(true);
-      const response = await axios.post(
+      const response = await api.post(
         serverAddress + "Transaction/deleteDailyTransaction",
         { ...items, userPassword }
       );

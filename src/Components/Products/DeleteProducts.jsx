@@ -10,7 +10,7 @@ import {
   Button,
 } from "@mui/material";
 import { useEffect } from "react";
-import axios from "axios";
+import api from "../../api/client.js";
 import { useState } from "react";
 import { ButtonProcessing } from "../Utilities/Utility";
 import ErrorHandler from "../Utilities/ErrorHandler";
@@ -34,7 +34,7 @@ function DeleteProducts({ data }) {
       item.token = token;
       item.userPassword = userPassword;
       setProccessing(true);
-      let deletResponce = await axios.post(
+      let deletResponce = await api.post(
         serverAddress + "products/deleteProducts/",
         item
       );

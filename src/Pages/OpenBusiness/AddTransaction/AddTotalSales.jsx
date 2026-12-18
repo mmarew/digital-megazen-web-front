@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "../../../api/client.js";
 import React, { useEffect, useState } from "react";
 import currentDates from "../../../Components/Body/Date/currentDate";
 import CloseIcon from "@mui/icons-material/Close";
@@ -41,7 +41,7 @@ function AddTotalSales({ Time }) {
     });
   };
   let getRegisteredProducts = async () => {
-    let Response = await axios.post(serverAddress + "getRegisteredProducts/", {
+    let Response = await api.post(serverAddress + "getRegisteredProducts/", {
       token,
       BusinessId,
       businessName,
@@ -77,7 +77,7 @@ function AddTotalSales({ Time }) {
     // return;
     copyOfCollection.token = token;
     copyOfCollection.businessId = BusinessId;
-    let response = await axios.post(
+    let response = await api.post(
       serverAddress + "registerTransaction/",
       copyOfCollection
     );

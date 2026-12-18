@@ -1,5 +1,5 @@
 import { Box, Button, Modal, TextField, Typography } from "@mui/material";
-import axios from "axios";
+import api from "../../api/client.js";
 import React, { useState } from "react";
 import ErrorHandler from "../Utilities/ErrorHandler";
 import SuccessOrError from "../Body/Others/SuccessOrError";
@@ -21,7 +21,7 @@ function DeleteDeposit({ data }) {
       setErrorORSuccess({ Message: "", Detail: "" });
       event.preventDefault();
       setProcessing(true);
-      let responces = await axios.delete(
+      let responces = await api.delete(
         serverAddress + "bankDeposit/deleteDeposit/",
         {
           data: {

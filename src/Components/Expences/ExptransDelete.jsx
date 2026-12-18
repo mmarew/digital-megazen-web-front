@@ -1,5 +1,5 @@
 import { Box, Button, Modal, TextField, Typography } from "@mui/material";
-import axios from "axios";
+import api from "../../api/client.js";
 import React, { useState } from "react";
 import { ButtonProcessing } from "../Utilities/Utility";
 
@@ -20,7 +20,7 @@ function ExptransDelete({
     try {
       let { item } = DeleteConfirmation;
       setProcessing(true);
-      let responses = await axios.post(
+      let responses = await api.post(
         serverAddress + "Expences/deleteExpenceTransaction/",
         {
           ...item,

@@ -8,7 +8,7 @@ import {
   Select,
   TextField,
 } from "@mui/material";
-import axios from "axios";
+import api from "../../api/client.js";
 import React, { useState } from "react";
 import CurrencyFormatter from "../Utilities/Utility";
 import ErrorHandler from "../Utilities/ErrorHandler";
@@ -55,7 +55,7 @@ function PayDebt({ data }) {
           "Content-Type": "multipart/form-data",
         },
       };
-      let responces = await axios.put(
+      let responces = await api.put(
         serverAddress + "debt/confirmDebtPayment",
         formData,
         config

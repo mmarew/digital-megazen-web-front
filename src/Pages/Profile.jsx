@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import "react-confirm-alert/src/react-confirm-alert.css"; // Import css
 import ProfileCss from "../CSS/Profile.module.css";
 import EditProfile from "../Components/Afterlogin/Profile/EditProfile";
-import axios from "axios";
+import api from "../api/client.js";
 import LeftSideBusiness from "../Components/LeftSide/LeftSideBusiness";
 import { Box, Button, Modal, TextField } from "@mui/material";
 import DeleteUsersProfile from "../Components/Afterlogin/Profile/DeleteUsersProfile";
@@ -26,9 +26,10 @@ function Profile() {
     settargetRender("EditProfile");
   };
   let Logout = async () => {
-    localStorage.setItem("storeToken", "");
+    ["storeToken", "businessId", "businessName", "ownersName", "forgetUniqueId"].forEach((key) =>
+      localStorage.removeItem(key)
+    );
     let storeToken = localStorage.getItem("storeToken");
-    localStorage.clear();
     if (storeToken == "" || storeToken == null) {
       navigate("/login");
     }

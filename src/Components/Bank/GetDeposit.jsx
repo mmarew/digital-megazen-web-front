@@ -7,7 +7,7 @@ import {
   TableHead,
   TableRow,
 } from "@mui/material";
-import axios from "axios";
+import api from "../../api/client.js";
 import React, { useEffect, useState } from "react";
 import { DateFormatter } from "../Body/Date/currentDate";
 import ErrorHandler from "../Utilities/ErrorHandler";
@@ -36,7 +36,7 @@ function GetDeposit() {
   const [bankDepositData, setBankDepositData] = useState([]);
   let getDeposit = async () => {
     try {
-      let responces = await axios.get(
+      let responces = await api.get(
         serverAddress + "bankDeposit/getDeposit",
         {
           params: {

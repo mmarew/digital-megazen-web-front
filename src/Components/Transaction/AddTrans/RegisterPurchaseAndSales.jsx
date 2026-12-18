@@ -12,7 +12,7 @@ import {
 import React, { useEffect, useState } from "react";
 import singleSalesCss from "../../../CSS/AddSingleSales.module.css";
 
-import axios from "axios";
+import api from "../../../api/client.js";
 import currentDates, { DateFormatter } from "../../Body/Date/currentDate";
 import CurrencyFormatter from "../../Utilities/Utility";
 import SuccessOrError from "../../Body/Others/SuccessOrError";
@@ -120,7 +120,7 @@ function RegisterPurchaseAndSales({ data }) {
       });
       // formData.append("formInputValues", JSON.stringify(formInputValues));
 
-      let responce = await axios.post(
+      let responce = await api.post(
         serverAddress + "Transaction/registerSinglesalesTransaction/",
         formData,
         {

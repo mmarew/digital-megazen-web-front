@@ -2,7 +2,7 @@ import { Box, Button, TextField } from "@mui/material";
 import React, { useState } from "react";
 import forgetCss from "../CSS/Forget.module.css";
 import loginCss from "../CSS/Login.module.css";
-import axios from "axios";
+import api from "../api/client.js";
 import { Link, useNavigate } from "react-router-dom";
 import ErrorHandler from "../Components/Utilities/ErrorHandler";
 import ErrorDisplayer from "../Components/Utilities/ErrorDisplayer";
@@ -40,7 +40,7 @@ function ForgetPassword() {
     setProcessing(true);
     setErrors({ Message: null, Detail: null });
     try {
-      const response = await axios.post(serverUrl + "forgetRequest/", {
+      const response = await api.post(serverUrl + "forgetRequest/", {
         phoneNumber,
       });
       let { data, uniqueId } = response.data;
@@ -61,7 +61,7 @@ function ForgetPassword() {
       setProcessing(true);
       let forgetUniqueId = localStorage.getItem("forgetUniqueId");
       setErrors({ Message: null, Detail: null });
-      const response = await axios.post(serverUrl + "verifyPin/", {
+      const response = await api.post(serverUrl + "verifyPin/", {
         phoneNumber,
         pincode,
         forgetUniqueId,
@@ -93,7 +93,7 @@ function ForgetPassword() {
 
     setProcessing(true);
     try {
-      const response = await axios.post(serverUrl + "updateChangeInpassword/", {
+      const response = await api.post(serverUrl + "updateChangeInpassword/", {
         phoneNumber,
         password,
         forgetUniqueId: localStorage.getItem("forgetUniqueId"),

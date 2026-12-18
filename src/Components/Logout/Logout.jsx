@@ -5,7 +5,9 @@ function LogoutofThisPage() {
   // let navigate = useNavigate();
   localStorage.removeItem("storeToken");
   localStorage.removeItem("ownersName");
-  localStorage.clear();
+  ["storeToken", "businessId", "businessName", "ownersName", "forgetUniqueId"].forEach((key) =>
+    localStorage.removeItem(key)
+  );
   counter++;
   let storeToken = localStorage.getItem("storeToken");
   if (!storeToken) {

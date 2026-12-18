@@ -1,7 +1,7 @@
 import { Box, Button, Modal, TextField } from "@mui/material";
 import React, { useState } from "react";
 import ProfileCss from "../../../CSS/Profile.module.css";
-import axios from "axios";
+import api from "../../../api/client.js";
 import ErrorHandler from "../../Utilities/ErrorHandler";
 import { ButtonProcessing } from "../../Utilities/Utility";
 import { useNavigate } from "react-router-dom";
@@ -24,7 +24,7 @@ function DeleteUsersProfile({ data }) {
     try {
       if (Password != null)
         if (Password.length > 0) {
-          let responces = await axios.post(serverUrl + "deleteUsers/", {
+          let responces = await api.post(serverUrl + "deleteUsers/", {
             token: storeToken,
             userPassword: Password,
           });

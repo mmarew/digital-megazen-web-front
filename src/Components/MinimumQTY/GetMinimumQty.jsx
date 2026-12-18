@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "../../api/client.js";
 import "./GetMinimumQty.css";
 import React, { useEffect, useState } from "react";
 import {
@@ -37,7 +37,7 @@ function GetMinimumQty({ setFetchedDataLength }) {
     try {
       setShowProgressBar(true);
       seterrorsVsSuccess({ Message: "", Detail: "" });
-      let response = await axios.post(serverAddress + "GetMinimumQty/", {
+      let response = await api.post(serverAddress + "GetMinimumQty/", {
         token,
         businessName,
         businessId,

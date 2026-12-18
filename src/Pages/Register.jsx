@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "../api/client.js";
 import React, { useEffect, useState } from "react";
 import registerCss from "../CSS/Register.module.css";
 import loginCss from "../CSS/Login.module.css";
@@ -49,7 +49,7 @@ function Register() {
           })
         );
       setProcessing(true);
-      let response = await axios.post(
+      let response = await api.post(
         serverUrl + "RegisterUsers/",
         RegisterForm
       );

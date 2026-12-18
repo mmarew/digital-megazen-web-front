@@ -17,7 +17,7 @@ import {
   Typography,
 } from "@mui/material";
 import CurrencyFormatter from "../Utilities/Utility";
-import axios from "axios";
+import api from "../../api/client.js";
 import { ConsumeableContext } from "../Body/UserContext/UserContext";
 import ErrorHandler from "../Utilities/ErrorHandler";
 function GetMaximumSales({ Notifications, viewInTable, setFetchedDataLength }) {
@@ -128,7 +128,7 @@ function GetMaximumSales({ Notifications, viewInTable, setFetchedDataLength }) {
       }
       setShowProgressBar(true);
       setErrorsVsSuccess({ Message: "", Detail: "" });
-      let responce = await axios.post(serverAddress + "getMaximumSales/", {
+      let responce = await api.post(serverAddress + "getMaximumSales/", {
         token,
         businessName,
         DateRange,

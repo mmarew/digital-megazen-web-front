@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "../../api/client.js";
 import React, { useEffect, useState } from "react";
 import "./CreateBusiness.css";
 import { Box, Button, IconButton, Modal, TextField } from "@mui/material";
@@ -48,7 +48,7 @@ function CreateBusiness({
 
     setProcess(true);
     try {
-      let response = await axios.post(
+      let response = await api.post(
         serverAddress + "business/createBusiness/",
         businessData
       );

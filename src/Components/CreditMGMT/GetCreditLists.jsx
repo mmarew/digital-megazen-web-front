@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "../../api/client.js";
 import React, { useEffect, useState } from "react";
 import {
   Table,
@@ -84,7 +84,7 @@ function GetCreditLists({
     setProcessing(true);
 
     try {
-      let Responces = await axios.get(
+      let Responces = await api.get(
         serverAddress +
           "Credit/getUsersCreditList?token=" +
           token +
@@ -176,7 +176,7 @@ function GetCreditLists({
         },
       };
       // i am here
-      const Responces = await axios.put(
+      const Responces = await api.put(
         serverAddress + "confirmPayments",
         formData,
         config

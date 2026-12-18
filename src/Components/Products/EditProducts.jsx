@@ -4,7 +4,7 @@ import { Button, IconButton, Box, TextField, Modal } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import { useState } from "react";
 import { ButtonProcessing } from "../Utilities//Utility";
-import axios from "axios";
+import api from "../../api/client.js";
 function EditProducts({ data }) {
   let { openEditerModal, setOpenEditerModal, fetchProducts } = data;
   let businessId = localStorage.getItem("businessId");

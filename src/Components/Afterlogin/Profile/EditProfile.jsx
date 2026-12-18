@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../../../api/client.js";
 import { Box, Button, LinearProgress, Modal, TextField } from "@mui/material";
 import EditProfileCss from "./EditProfile.module.css";
 import VerifyLogin from "../../../Pages/VerifyLogin";
@@ -44,7 +44,7 @@ function EditProfile({ EditProfileOpen, setEditProfileOpen }) {
         return;
       }
 
-      const response = await axios.post(serverUrl + "updateUsers/", {
+      const response = await api.post(serverUrl + "updateUsers/", {
         ...RegisterForm,
       });
       const data = response.data.data;
@@ -69,7 +69,7 @@ function EditProfile({ EditProfileOpen, setEditProfileOpen }) {
     setProcessing(true);
 
     try {
-      const response = await axios.post(serverUrl + "getMyProfile/", { token });
+      const response = await api.post(serverUrl + "getMyProfile/", { token });
       const rowData = response.data.data[0];
       setProfileInfo(rowData);
     } catch (error) {

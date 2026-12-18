@@ -17,7 +17,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit"; // Import css
 import { DateFormatter } from "../Body/Date/currentDate";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
+import api from "../../api/client.js";
 import ModalToRemoveEmployerBusiness from "./ModalToRemoveEmployerBusiness";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import SuccessOrError from "../Body/Others/SuccessOrError";
@@ -51,7 +51,7 @@ function MiddleBusiness({}) {
       if (!token || token == "undefined") {
         return Navigate("/login");
       }
-      let results = await axios.get(`${serverAddress}business/getBusiness`, {
+      let results = await api.get(`${serverAddress}business/getBusiness`, {
         headers: {
           "x-access-token": token,
         },

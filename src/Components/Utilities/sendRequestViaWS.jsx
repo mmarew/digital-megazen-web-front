@@ -1,21 +1,17 @@
-function sendRequestViaWS(uniqueId) {
-  const targetWSUrl = localStorage.getItem("targetWSUrl");
-  const socket = new WebSocket(targetWSUrl); // Replace with your server's URL
-  socket.addEventListener("open", function (event) {
-    // Connection opened
-    let jsonData = JSON.stringify({ flag: "sendMyPinViaSMS", uniqueId });
-    socket.send(jsonData); // Send a message to the server
+import { WS_URL } from "../../config/env";
+
+function sendRequestViaWS(uniqueId, onMessage) {
+  const socket = new WebSocket(WS_URL);
+  socket.addEventListener("open", function () {
+    socket.send(JSON.stringify({ flag: "sendMyPinViaSMS", uniqueId }));
   });
   socket.addEventListener("message", function (event) {
-    // Handle received message from the server
-    const message = event.data;
-    console.log("Received message from server:", message);
-    // Process the message as needed
+    // PIN delivery is handled by the SMS gateway, not the browser. Do not log it.
+    if (typeof onMessage === "function") onMessage(event.data);
   });
-
-  socket.addEventListener("close", function (event) {
-    // Connection closed
-  });
+  socket.addEventListener("close", function () {});
+  socket.addEventListener("error", function () {});
 }
 
 export default sendRequestViaWS;
+

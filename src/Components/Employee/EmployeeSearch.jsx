@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "../../api/client.js";
 import React, { useEffect, useState } from "react";
 import {
   Button,
@@ -43,7 +43,7 @@ const EmployeeSearch = () => {
       let businessId = localStorage.getItem("businessId");
       let token = localStorage.getItem("storeToken");
       setProcessing(true);
-      let response = await axios.post(serverAddress + `addEmployee/`, {
+      let response = await api.post(serverAddress + `addEmployee/`, {
         name,
         businessId,
         phone,
@@ -73,7 +73,7 @@ const EmployeeSearch = () => {
     if (e != "noEvent") e.preventDefault();
     try {
       setProcessing(true);
-      let response = await axios.post(
+      let response = await api.post(
         serverAddress + "searchEmployee/",
         InputValue
       );

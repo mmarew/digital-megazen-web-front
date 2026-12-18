@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Box, Button, IconButton, Modal, TextField } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
-import axios from "axios";
+import api from "../../api/client.js";
 import { ButtonProcessing } from "../Utilities/Utility";
 
 function DeleteExpItem({ data }) {
@@ -22,7 +22,7 @@ function DeleteExpItem({ data }) {
     setProcessing(true);
     try {
       // Submit password to server
-      const response = await axios.post(serverAddress + "deleteExpenceItem", {
+      const response = await api.post(serverAddress + "deleteExpenceItem", {
         userPassword,
 
         businessId,

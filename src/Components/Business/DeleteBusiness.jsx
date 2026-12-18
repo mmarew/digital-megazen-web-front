@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "../../api/client.js";
 let serverAddress = localStorage.getItem("targetUrl");
 async function DeleteBusiness({
   setRequestFailOrSuccess,
@@ -16,7 +16,7 @@ async function DeleteBusiness({
     setProccessing(true);
     setRequestFailOrSuccess({});
     try {
-      let updateRes = await axios.post(
+      let updateRes = await api.post(
         `${serverAddress}business/deleteBusines`,
         {
           businessName,

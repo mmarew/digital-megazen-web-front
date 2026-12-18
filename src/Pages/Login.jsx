@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import loginCss from "../CSS/Login.module.css";
-import axios from "axios";
+import api from "../api/client.js";
 import { Button, LinearProgress, TextField, Box } from "@mui/material";
 import { Link, useNavigate } from "react-router-dom";
 import ImgApp from "../ImgSlider";
@@ -20,7 +20,7 @@ function Login() {
     try {
       e.preventDefault();
       setProcess(true);
-      let response = await axios.post(serverAddress + "Login/", loginForm);
+      let response = await api.post(serverAddress + "Login/", loginForm);
       setProcess(false);
       if (response.data == "Not Registered Phone Number") {
         return setloginErrors(response.data);

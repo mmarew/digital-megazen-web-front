@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import axios from "axios";
+import api from "../../api/client.js";
 import Table from "@mui/material/Table";
 import TableRow from "@mui/material/TableRow";
 import TableCell from "@mui/material/TableCell";
@@ -19,7 +19,7 @@ function MyComponent() {
   }, []);
   const getBusinessTransactions = async (business) => {
     try {
-      const response = await axios.get(
+      const response = await api.get(
         serverAddress + "getBusinessTransactions",
         {
           params: {

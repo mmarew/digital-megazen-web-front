@@ -12,7 +12,7 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
-import axios from "axios";
+import api from "../../../api/client.js";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import React, { useEffect, useState } from "react";
@@ -77,7 +77,7 @@ function GetEachTransaction() {
       setProcessing(true);
       setErrorsOrSuccess();
       setTransactionData((prev) => ({ TotalSales: 0, TotalPurchase: 0 }));
-      let responce = await axios.post(
+      let responce = await api.post(
         serverAddress + "Transaction/getDailyTransaction/",
         {
           ...OB,

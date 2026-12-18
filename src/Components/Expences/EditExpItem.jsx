@@ -1,7 +1,7 @@
 import { Box, Button, IconButton, Modal, TextField } from "@mui/material";
 import React, { useState } from "react";
 import CloseIcon from "@mui/icons-material/Close";
-import axios from "axios";
+import api from "../../api/client.js";
 import { ButtonProcessing } from "../Utilities/Utility";
 
 function EditExpItem({
@@ -23,7 +23,7 @@ function EditExpItem({
   const updateMyCostData = async () => {
     try {
       setProcessing(true);
-      const response = await axios.post(`${serverAddress}updateExpencesItem/`, {
+      const response = await api.post(`${serverAddress}updateExpencesItem/`, {
         costName,
         businessId,
         businessName,

@@ -1,5 +1,5 @@
 import { Box, Button, Modal, TextField } from "@mui/material";
-import axios from "axios";
+import api from "../../api/client.js";
 import React, { useState } from "react";
 import SuccessOrError from "../Body/Others/SuccessOrError";
 import { ButtonProcessing } from "../Utilities/Utility";
@@ -19,7 +19,7 @@ function ModalToRemoveEmployerBusiness({ data }) {
       setProcessing(true);
       let formdata = { userPassword, token, businessId };
       // return;
-      let Responces = await axios.post(
+      let Responces = await api.post(
         serverAddress + "removeEmployeersBusiness/",
         formdata
       );

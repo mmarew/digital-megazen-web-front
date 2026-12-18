@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "../../api/client.js";
 import React, { useEffect, useState } from "react";
 import { LogoutofThisPage } from "../Logout/Logout";
 import currentDates from "../Body/Date/currentDate";
@@ -13,7 +13,7 @@ export let fetchExpencesItemsFromServer = async (setErrorsOrSuccess) => {
     const businessId = localStorage.getItem("businessId");
     const token = localStorage.getItem("storeToken");
     let businessName = localStorage.getItem("businessName");
-    let response = await axios.get(serverAddress + "getExpencesLists/", {
+    let response = await api.get(serverAddress + "getExpencesLists/", {
       params: {
         businessName,
         businessId,

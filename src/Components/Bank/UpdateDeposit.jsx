@@ -1,7 +1,7 @@
 import { Box, Button, Modal, TextField } from "@mui/material";
 import React, { useState } from "react";
 import { DateFormatter } from "../Body/Date/currentDate";
-import axios from "axios";
+import api from "../../api/client.js";
 import ErrorHandler from "../Utilities/ErrorHandler";
 import SuccessOrError from "../Body/Others/SuccessOrError";
 
@@ -36,7 +36,7 @@ function UpdateDeposit({ data }) {
       };
       setProcessing(true);
       seterrorsOrSuccess({ Message: "", Detail: "" });
-      let responces = await axios.put(
+      let responces = await api.put(
         serverAddress + "bankDeposit/updateDeposit",
         formData,
         config

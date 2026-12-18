@@ -1,6 +1,6 @@
 import { Box, Button, Checkbox, Modal } from "@mui/material";
 import React, { useState } from "react";
-import axios from "axios";
+import api from "../../api/client.js";
 import ErrorHandler from "../Utilities/ErrorHandler";
 import SuccessOrError from "../Body/Others/SuccessOrError";
 import { Title } from "@mui/icons-material";
@@ -37,7 +37,7 @@ function EmployeesSettings({ data }) {
       let OB = { roles: roleInDataBase, businessId, token, ...employeesInfo };
       // return;
       // Send data to the server using Axios
-      let Responces = await axios.post(
+      let Responces = await api.post(
         serverAddress + "Employees/addEmployeesRoles/",
         OB
       );

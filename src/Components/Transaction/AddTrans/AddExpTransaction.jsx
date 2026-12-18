@@ -12,7 +12,7 @@ import { ButtonProcessing } from "../../Utilities/Utility";
 import AddCostTransactionCss from "../../Costs/AddCostTransaction.module.css";
 import CloseIcon from "@mui/icons-material/Close";
 import currentDates from "../../Body/Date/currentDate";
-import axios from "axios";
+import api from "../../../api/client.js";
 import SuccessOrError from "../../Body/Others/SuccessOrError";
 import { ConsumeableContext } from "../../Body/UserContext/UserContext";
 import ErrorHandler from "../../Utilities/ErrorHandler";
@@ -82,7 +82,7 @@ function AddExpTransaction() {
         Detail: "",
       });
 
-      let response = await axios.post(
+      let response = await api.post(
         `${serverAddress}Expences/registerExpenceTransaction`,
         formData,
         {

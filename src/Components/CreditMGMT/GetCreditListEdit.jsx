@@ -13,7 +13,7 @@ import {
   TextField,
 } from "@mui/material";
 import renderFilePreview from "../Utilities/filesViewer/fileViewer";
-import axios from "axios";
+import api from "../../api/client.js";
 import { DateFormatter } from "../Body/Date/currentDate";
 import CurrencyFormatter from "../Utilities/Utility";
 import ErrorHandler from "../Utilities/ErrorHandler";
@@ -76,7 +76,7 @@ const GetCreditListEdit = ({
     e.preventDefault();
     setProcessing(true);
     try {
-      let Result = await axios.post(serverAddress + "updatePartiallyPaidInfo", {
+      let Result = await api.post(serverAddress + "updatePartiallyPaidInfo", {
         data: partiallyPaidInfo,
         businessName,
         token,

@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "../../api/client.js";
 import $ from "jquery";
 let serverAddress = localStorage.getItem("targetUrl");
 let UpdateBusinesssName = async (
@@ -10,7 +10,7 @@ let UpdateBusinesssName = async (
   let businessId = "businessName_" + targetBusinessId,
     businessname = $("#" + businessId).val();
   setShowProgressBar(true);
-  let updateRes = await axios.put(
+  let updateRes = await api.put(
     `${serverAddress}business/updateBusinessName`,
     {
       businessname,
