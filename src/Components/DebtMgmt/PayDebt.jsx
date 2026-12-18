@@ -40,7 +40,6 @@ function PayDebt({ data }) {
       setProcessing(true);
       let allRequiredData = {
         ...debtFormData,
-        token,
         businessName,
         businessId,
         ...debtPayment.item,

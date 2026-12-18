@@ -22,7 +22,6 @@ async function DeleteBusiness({
           businessName,
           businessId,
           userPassword,
-          token,
         }
       );
       console.log("deleteBusines updateRes", updateRes);

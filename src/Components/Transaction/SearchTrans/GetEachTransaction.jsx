@@ -67,7 +67,6 @@ function GetEachTransaction() {
         businessId,
         productId: targetproductId || undefined,
         businessName,
-        token,
         searchInput,
         fromDate,
         toDate,

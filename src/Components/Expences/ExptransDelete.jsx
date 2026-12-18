@@ -25,7 +25,6 @@ function ExptransDelete({
         {
           ...item,
           businessId,
-          token,
           userPassword,
         }
       );

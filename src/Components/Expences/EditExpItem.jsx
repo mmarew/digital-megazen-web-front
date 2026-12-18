@@ -27,7 +27,6 @@ function EditExpItem({
         costName,
         businessId,
         businessName,
-        token,
         costsId: openEditingModal.cost.costsId,
       });
       setProcessing(false);

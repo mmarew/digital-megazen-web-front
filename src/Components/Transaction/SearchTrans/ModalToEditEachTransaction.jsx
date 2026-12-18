@@ -28,7 +28,6 @@ function ModalToEditEachTransaction({ Data }) {
   let { ProductId } = Items;
   const [formInputValues, setFormInputValues] = useState({
     salesType: "Default",
-    token: token,
     ...Items,
   });
   const [Processing, setProcessing] = useState(false);
@@ -36,13 +35,10 @@ function ModalToEditEachTransaction({ Data }) {
     e.preventDefault();
 
     try {
-      formInputValues.token = token;
       let OB = Object.keys(formInputValues);
       OB.forEach((key) => {
         formData.set(key, formInputValues[key]);
       });
-
-      formData.set("token", token);
       setProcessing(true);
       const response = await api.put(
         serverAddress + "Transaction/updateDailyTransactions",

@@ -27,7 +27,6 @@ function DeleteExpItem({ data }) {
 
         businessId,
         businessName,
-        token,
         costsId: openDeletingModal.item.costsId,
       });
       // Check response from server

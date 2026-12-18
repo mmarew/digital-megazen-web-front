@@ -70,7 +70,6 @@ function AddExpTransaction() {
     try {
       let copyOfForm = { ...Formdata };
       copyOfForm.costsId = registerableExpences.costsId;
-      copyOfForm.token = token;
       copyOfForm.businessId = businessId;
       let keysOfForm = Object.keys(copyOfForm);
       keysOfForm.forEach((key) => {

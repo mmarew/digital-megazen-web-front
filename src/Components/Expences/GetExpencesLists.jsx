@@ -17,7 +17,6 @@ export let fetchExpencesItemsFromServer = async (setErrorsOrSuccess) => {
       params: {
         businessName,
         businessId,
-        token,
       },
     });
     return response;

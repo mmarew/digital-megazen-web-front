@@ -39,7 +39,6 @@ function EmployeeView() {
         serverAddress + "getBusinessEmployee/",
         {
           businessId,
-          token,
         }
       );
       setProcessing(false);

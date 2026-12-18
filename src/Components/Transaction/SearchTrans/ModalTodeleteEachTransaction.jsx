@@ -23,7 +23,6 @@ function ModalTodeleteEachTransaction({
   const [Errors, setErrors] = useState(null);
   const deleteDailyTransaction = async (items) => {
     try {
-      items.token = token;
       setProcessing(true);
       const response = await api.post(
         serverAddress + "Transaction/deleteDailyTransaction",

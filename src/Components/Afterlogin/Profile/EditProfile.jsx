@@ -20,7 +20,6 @@ function EditProfile({ EditProfileOpen, setEditProfileOpen }) {
     userPassword: "",
     retypePassword: "",
     newPassword: "noChangeOnPassword",
-    token,
   });
 
   const handleRegistrationChange = (e) => {

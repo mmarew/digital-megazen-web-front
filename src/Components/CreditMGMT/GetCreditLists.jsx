@@ -163,7 +163,6 @@ function GetCreditLists({
         data,
         salesWAy,
         businessName,
-        token,
         businessId,
         ...Collection,
       };

@@ -69,7 +69,7 @@ function RegisterPurchaseAndSales({ data }) {
       window.location.href = "/login";
     }
   }, []);
-  const [formData, setFormData] = React.useState(new FormData());
+  const attachedFileRef = React.useRef(null);
   const handleFilesAttachment = (e) => {
     // acceptableFileExtensions;
     if (!e.target.files || e.target.files.length === 0) return;
@@ -83,8 +83,7 @@ function RegisterPurchaseAndSales({ data }) {
 
       return;
     }
-    formData.set("selectedFile", file);
-    // ... you can also set additional properties if needed
+    attachedFileRef.current = file;
   };
 
   let registerSinglesalesTransaction = async (e, items) => {
@@ -105,30 +104,25 @@ function RegisterPurchaseAndSales({ data }) {
         return;
       }
       setProcessing(true);
-      formData.set("items", JSON.stringify(items));
-      formData.set("businessId", localStorage.getItem("businessId"));
-      let formInputKeyes = Object.keys(formInputValues);
-      formInputKeyes.forEach((key) => {
-        const value = formInputValues[key];
-        if (value === null || value === undefined || value === "") {
-          // FormData would otherwise send the literal string "null"/""
-          // and validation would reject optional fields.
-          formData.delete(key);
-        } else {
-          formData.set(key, value);
+      // Build a fresh FormData for every submit so stale values from a prior
+      // transaction (especially salesType) can never leak into this request.
+      const submitData = new FormData();
+      if (attachedFileRef.current) {
+        submitData.set("selectedFile", attachedFileRef.current);
+      }
+      submitData.set("items", JSON.stringify(items));
+      submitData.set("businessId", localStorage.getItem("businessId"));
+      Object.entries(formInputValues).forEach(([key, value]) => {
+        if (value !== null && value !== undefined && value !== "") {
+          submitData.set(key, value);
         }
       });
-      // formData.append("formInputValues", JSON.stringify(formInputValues));
+      // Explicitly set the sales type from current state (never from stale FormData).
+      submitData.set("salesType", formInputValues.salesType);
 
       let responce = await api.post(
         serverAddress + "Transaction/registerSinglesalesTransaction/",
-        formData,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-            "x-access-token": token, // Include the token in the request headers
-          },
-        }
+        submitData
       );
       // navigate("/waitting");
       setTimeout(() => {

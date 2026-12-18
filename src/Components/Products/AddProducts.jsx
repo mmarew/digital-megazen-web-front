@@ -32,7 +32,6 @@ const AddProducts = () => {
     setFormData({
       ...FormData,
       [e.target.name]: e.target.value,
-      token,
       businessId,
     });
   };

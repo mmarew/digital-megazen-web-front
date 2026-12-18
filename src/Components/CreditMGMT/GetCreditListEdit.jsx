@@ -79,7 +79,6 @@ const GetCreditListEdit = ({
       let Result = await api.post(serverAddress + "updatePartiallyPaidInfo", {
         data: partiallyPaidInfo,
         businessName,
-        token,
         DeletableInfo,
         dailySalesId,
         transactionId,

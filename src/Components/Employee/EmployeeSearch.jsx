@@ -31,7 +31,6 @@ const EmployeeSearch = () => {
   const [confirmMessages, setconfirmMessages] = useState("");
   let serverAddress = localStorage.getItem("targetUrl");
   const [InputValue, setInputValue] = useState({
-    token: localStorage.getItem("storeToken"),
   });
   // const [first, setfirst] = useState(second)
   const [searchedEmployee, setsearchedEmployee] = useState({
@@ -47,7 +46,6 @@ const EmployeeSearch = () => {
         name,
         businessId,
         phone,
-        token,
         userId,
       });
       // setProcessing(false);

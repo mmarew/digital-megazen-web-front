@@ -10,7 +10,6 @@ const GetRegisterableItems = async (setErrorsOrSuccess) => {
     const response = await api.post(
       `${serverAddress}products/getRegistrableProducts/`,
       {
-        token,
         businessId,
         businessName,
         Target: "All Products",

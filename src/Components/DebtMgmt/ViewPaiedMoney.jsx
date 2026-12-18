@@ -45,7 +45,6 @@ function ViewPaiedMoney({ data }) {
         serverAddress + "debt/deletePaidMoneyData",
         {
           userPassword,
-          token,
           businessName,
           businessId,
           ...confirmDelete.item,

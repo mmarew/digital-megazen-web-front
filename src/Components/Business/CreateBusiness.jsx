@@ -31,7 +31,6 @@ function CreateBusiness({
     setbusinessData({
       ...businessData,
       [e.target.name]: e.target.value,
-      token,
     });
   };
 

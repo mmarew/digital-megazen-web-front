@@ -17,7 +17,6 @@ function AddExpencesItems(props) {
   /////////usestates start here////////////
   let ExpData = {
     Costname: "",
-    token,
     businessId,
     registrationDate: currentDates(),
   };

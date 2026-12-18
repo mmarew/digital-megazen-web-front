@@ -42,7 +42,6 @@ function AddTotalSales({ Time }) {
   };
   let getRegisteredProducts = async () => {
     let Response = await api.post(serverAddress + "getRegisteredProducts/", {
-      token,
       BusinessId,
       businessName,
     });

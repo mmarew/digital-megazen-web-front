@@ -7,7 +7,7 @@ let fetchProducts = async () => {
   if (!businessId) return { Message: "Fail", data: "Login First" };
   try {
     let response = await api.get(serverAddress + "products/searchProducts", {
-      params: { token, businessId },
+      params: { businessId },
     });
     let copy = [];
     let products = response.data.products;

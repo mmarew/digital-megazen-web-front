@@ -114,7 +114,6 @@ function SearchExpenceTransaction() {
         serverAddress + "Expences/getExpTransactions",
         {
           params: {
-            token,
             businessId,
             fromDate,
             toDate,

@@ -15,7 +15,6 @@ function ExpTransEdit({
   const [Processing, setProcessing] = useState(false);
   const [formData, setFormData] = useState({
     ...EditExpences.item,
-    token,
     businessId,
   });
   useEffect(() => {

@@ -30,7 +30,6 @@ const MyModal = ({ removeModal, employeeId, getBusinessEmployee }) => {
       setProcessing(true);
       let response = await api.post(serverAddress + "removeEmployees/", {
         employeeId,
-        token: localStorage.getItem("storeToken"),
         userPassword,
       });
 

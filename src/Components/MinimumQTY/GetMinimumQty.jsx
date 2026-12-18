@@ -38,7 +38,6 @@ function GetMinimumQty({ setFetchedDataLength }) {
       setShowProgressBar(true);
       seterrorsVsSuccess({ Message: "", Detail: "" });
       let response = await api.post(serverAddress + "GetMinimumQty/", {
-        token,
         businessName,
         businessId,
       });

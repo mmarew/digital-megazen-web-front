@@ -9,7 +9,6 @@ let RemoveMyEmployeersBusiness = async (
   getBusiness
 ) => {
   let responce = await api.post(`${serverAddress}removeEmployeersBusiness/`, {
-    token,
     BusinessID,
     ownerId,
     BusinessName,

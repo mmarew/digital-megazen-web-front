@@ -26,7 +26,6 @@ function DeleteDeposit({ data }) {
         {
           data: {
             userPassword,
-            token,
             businessId,
             bankDepositsId: deleteBankDeposit.depositData.bankDepositsId,
           },

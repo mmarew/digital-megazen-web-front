@@ -129,7 +129,6 @@ function GetMaximumSales({ Notifications, viewInTable, setFetchedDataLength }) {
       setShowProgressBar(true);
       setErrorsVsSuccess({ Message: "", Detail: "" });
       let responce = await api.post(serverAddress + "getMaximumSales/", {
-        token,
         businessName,
         DateRange,
         businessId,
