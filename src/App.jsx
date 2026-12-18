@@ -149,7 +149,7 @@ function App() {
                 element={
                   <>
                     <RegisterPurchaseAndSales />
-                    <GetEachTransaction />
+                    <GetEachTransaction initialTab="sales" />
                   </>
                 }
               />
@@ -158,7 +158,7 @@ function App() {
                 element={
                   <>
                     <RegisterPurchaseAndSales />
-                    <GetEachTransaction />
+                    <GetEachTransaction initialTab="purchase" />
                   </>
                 }
               />
@@ -167,7 +167,7 @@ function App() {
                 element={
                   <>
                     <RegisterPurchaseAndSales />
-                    <GetEachTransaction />
+                    <GetEachTransaction initialTab="all" />
                   </>
                 }
               />

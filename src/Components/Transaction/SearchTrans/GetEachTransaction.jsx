@@ -1,15 +1,20 @@
 import {
   Box,
+  Button,
   Chip,
   Grid,
   IconButton,
   LinearProgress,
+  MenuItem,
+  Select,
+  Tab,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
+  Tabs,
   Typography,
 } from "@mui/material";
 import api from "../../../api/client.js";
@@ -31,7 +36,64 @@ import renderFilePreview from "../../Utilities/filesViewer/fileViewer";
 import ActionsToEachItems from "./ActionsToEachBuySales";
 import tableNavCSS from "../../../CSS/Tablenav.module.css";
 import TablesExpandOrLess from "../../Utilities/TablesExpandOrLess";
-function GetEachTransaction() {
+
+const toNumber = (value) => {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : 0;
+};
+
+// The backend now sends these fields. Keep a local fallback so this screen
+// still renders correctly if an older backend response is received.
+const classifyTransactionRow = (row) => {
+  const purchaseQty = toNumber(row.purchaseQty);
+  const salesQty = toNumber(row.salesQty) + toNumber(row.creditsalesQty);
+  const salesType = String(row.salesTypeValues || "").toLowerCase();
+  const purchasePaymentType = String(row.purchasePaymentType || "").toLowerCase();
+
+  let transactionType = row.transactionType;
+  if (!transactionType || transactionType === "unknown") {
+    if (purchaseQty > 0 && salesQty > 0) transactionType = "both";
+    else if (purchaseQty > 0) transactionType = "purchase";
+    else if (salesQty > 0) transactionType = "sales";
+    else transactionType = "unknown";
+  }
+
+  let paymentType = row.paymentType;
+  if (!paymentType) {
+    const creditSale =
+      toNumber(row.creditsalesQty) > 0 ||
+      ["on credit", "credit", "credit paied", "credit paid"].includes(
+        salesType.trim()
+      );
+    const debtPurchase =
+      ["on debt", "debt", "on credit", "credit"].includes(
+        purchasePaymentType.trim()
+      ) ||
+      (row.debtDueDate && String(row.debtDueDate).slice(0, 10) !== "1900-01-01");
+    paymentType =
+      transactionType === "purchase"
+        ? debtPurchase
+          ? "debt"
+          : "cash"
+        : transactionType === "sales"
+          ? creditSale
+            ? "credit"
+            : "cash"
+          : creditSale || debtPurchase
+            ? "credit"
+            : "cash";
+  }
+
+  const amount =
+    transactionType === "purchase"
+      ? purchaseQty * toNumber(row.unitCost)
+      : salesQty * toNumber(row.unitPrice);
+
+  return { ...row, transactionType, paymentType, amount };
+};
+
+function GetEachTransaction(props) {
+  const { initialTab = "all" } = props || {};
   let { singleSalesInputValues } = ConsumeableContext();
   let employeeRole = JSON.parse(localStorage.getItem("employeeRole"));
   let { ProductId, searchInput, currentDay, fromDate, toDate, searchTarget } =
@@ -58,6 +120,30 @@ function GetEachTransaction() {
   let Today = currentDates();
   const [DailyTransaction, setDailyTransaction] = useState([]);
   const [mergedDataArray, setmergedDataArray] = useState([]);
+  const [transactionTab, setTransactionTab] = useState(
+    ["sales", "purchase", "all"].includes(initialTab) ? initialTab : "all"
+  );
+  const [paymentFilter, setPaymentFilter] = useState("all");
+  const [page, setPage] = useState(1);
+  const [totalRows, setTotalRows] = useState(0);
+  const PAGE_SIZE = 10;
+
+  const showSalesColumns = transactionTab !== "purchase";
+  const showPurchaseColumns = transactionTab !== "sales";
+  const tableTitle =
+    transactionTab === "sales"
+      ? "Sales Transaction Table"
+      : transactionTab === "purchase"
+        ? "Purchase Transaction Table"
+        : "All Transactions - Audit View";
+
+  useEffect(() => {
+    if (["sales", "purchase", "all"].includes(initialTab)) {
+      setTransactionTab(initialTab);
+      setPage(1);
+    }
+  }, [initialTab]);
+
   /**getDailyTransaction start here */
   let getDailyTransaction = async (targetproductId) => {
     try {
@@ -71,24 +157,25 @@ function GetEachTransaction() {
         fromDate,
         toDate,
         searchTarget,
-        limit: 10,
+        transactionType: transactionTab,
+        paymentType: paymentFilter,
+        limit: PAGE_SIZE,
+        page,
       };
       setProcessing(true);
       setErrorsOrSuccess();
       setTransactionData((prev) => ({ TotalSales: 0, TotalPurchase: 0 }));
-      let responce = await api.post(
-        serverAddress + "Transaction/getDailyTransaction/",
-        {
-          ...OB,
-        }
-      );
+      let responce = await api.get("Transaction/getTransactions", {
+        params: OB,
+      });
       setProcessing(false);
       let mydata = responce.data.data;
+      setTotalRows(Number(responce.data.total || 0));
       if (mydata == "Error") {
         setErrorsOrSuccess(responce.data.Error);
         return;
       }
-      const data = [...mydata];
+      const data = [...mydata].map(classifyTransactionRow);
       // sort by registration date
       data.sort((a, b) => {
         return (
@@ -197,7 +284,7 @@ function GetEachTransaction() {
         };
         prevProductId = ProductId;
       }
-      setDailyTransaction(mydata);
+      setDailyTransaction(data);
     } catch (error) {
       setProcessing(false);
       setErrorsOrSuccess(error.message);
@@ -207,7 +294,7 @@ function GetEachTransaction() {
   useEffect(() => {
     setDailyTransaction([]);
     getDailyTransaction(ProductId);
-  }, [ProductId]);
+  }, [ProductId, transactionTab, paymentFilter, page]);
   const [viewInTable, setViewInTable] = useState(true);
   // window.addEventListener("resize", () => {
   //   setdeviceSize(window.innerWidth);
@@ -255,46 +342,96 @@ function GetEachTransaction() {
     setviewableData(viewEachTransactions ? DailyTransaction : mergedDataArray);
   }, [viewEachTransactions, DailyTransaction, mergedDataArray]);
   const [ExpandView, setExpandView] = useState(false);
+  const totalPages = Math.max(1, Math.ceil(totalRows / PAGE_SIZE));
+  const handleTabChange = (event, newValue) => {
+    setTransactionTab(newValue);
+    setPage(1);
+  };
+
+  const typeChip = (row) => {
+    const type = row.transactionType || "unknown";
+    return (
+      <Chip
+        size="small"
+        color={
+          type === "sales"
+            ? "success"
+            : type === "purchase"
+              ? "primary"
+              : "default"
+        }
+        variant={type === "both" || type === "unknown" ? "outlined" : "filled"}
+        label={type.toUpperCase()}
+      />
+    );
+  };
+
   return (
     <div>
-      {Processing ? (
-        <LinearProgress />
-      ) : DailyTransaction.length > 0 ? (
+      <TablesExpandOrLess
+        data={{
+          minimizeTable: ExpandView,
+          setminimizeTable: setExpandView,
+          Title: tableTitle,
+        }}
+      />
+
+      {!ExpandView && (
         <div>
-          <TablesExpandOrLess
-            data={{
-              minimizeTable: ExpandView,
-              setminimizeTable: setExpandView,
-              Title: " Sales & Purchase Transaction Table",
-            }}
-          />
-
-          {!ExpandView && (
+          <Tabs
+                value={transactionTab}
+                onChange={handleTabChange}
+                variant="scrollable"
+                scrollButtons="auto"
+              >
+                <Tab value="sales" label="Sales" />
+                <Tab value="purchase" label="Purchases" />
+                <Tab value="all" label="All (audit)" />
+              </Tabs>
+              <Box sx={{ mt: 1, display: "flex", alignItems: "center", gap: 1 }}>
+                <Typography variant="body2">Payment:</Typography>
+                <Select
+                  size="small"
+                  value={paymentFilter}
+                  onChange={(event) => {
+                    setPaymentFilter(event.target.value);
+                    setPage(1);
+                  }}
+                >
+                  <MenuItem value="all">All</MenuItem>
+                  <MenuItem value="cash">Cash</MenuItem>
+                  <MenuItem value="credit">Credit</MenuItem>
+                  <MenuItem value="debt">Debt</MenuItem>
+                </Select>
+              </Box>
+          {ErrorsOrSuccess && (
+            <SuccessOrError
+              request={ErrorsOrSuccess}
+              setErrorsOrSuccess={setErrorsOrSuccess}
+            />
+          )}
+          {Processing ? (
+            <LinearProgress />
+          ) : DailyTransaction.length > 0 ? (
             <div>
-              {ErrorsOrSuccess && (
-                <SuccessOrError
-                  request={ErrorsOrSuccess}
-                  setErrorsOrSuccess={setErrorsOrSuccess}
-                />
-              )}
-              <div>
                 <br />
-                {(openedBusiness == "myBusiness" ||
-                  employeeRole?.includes("Sales")) && (
-                  <div>
-                    {/*  totalSalesRevenue: salesMoney,
-      totalCost: */}
-                    Total Sales :-{" "}
-                    {CurrencyFormatter(netCahFlowValue.totalSalesRevenue)}
-                  </div>
-                )}
+                {showSalesColumns &&
+                  (openedBusiness == "myBusiness" ||
+                    employeeRole?.includes("Sales")) && (
+                    <div>
+                      Sales amount:-{" "}
+                      {CurrencyFormatter(netCahFlowValue.totalSalesRevenue)}
+                    </div>
+                  )}
 
-                {(openedBusiness == "myBusiness" ||
-                  employeeRole?.includes("Purchasing")) && (
-                  <div>
-                    Total Cost:- {CurrencyFormatter(netCahFlowValue.totalCost)}
-                  </div>
-                )}
+                {showPurchaseColumns &&
+                  (openedBusiness == "myBusiness" ||
+                    employeeRole?.includes("Purchasing")) && (
+                    <div>
+                      Purchase cost:-{" "}
+                      {CurrencyFormatter(netCahFlowValue.totalCost)}
+                    </div>
+                  )}
 
                 <div>
                   <Checkbox
@@ -344,8 +481,19 @@ function GetEachTransaction() {
                                 <strong>Registered By:- </strong>
                                 {items.employeeName}
                               </div>
-                              {(openedBusiness == "myBusiness" ||
-                                employeeRole?.includes("Purchasing")) && (
+                              <div>
+                                <strong>Type: </strong>
+                                {typeChip(items)}
+                                <Chip
+                                  size="small"
+                                  variant="outlined"
+                                  sx={{ ml: 1 }}
+                                  label={items.paymentType}
+                                />
+                              </div>
+                              {showPurchaseColumns &&
+                                (openedBusiness == "myBusiness" ||
+                                  employeeRole?.includes("Purchasing")) && (
                                 <>
                                   <div>
                                     <strong>Purchase QTY: </strong>
@@ -386,8 +534,9 @@ function GetEachTransaction() {
                                   </div>
                                 </>
                               )}
-                              {(openedBusiness == "myBusiness" ||
-                                employeeRole?.includes("Sales")) && (
+                              {showSalesColumns &&
+                                (openedBusiness == "myBusiness" ||
+                                  employeeRole?.includes("Sales")) && (
                                 <>
                                   <div>
                                     <strong>Sales QTY: </strong>
@@ -410,8 +559,9 @@ function GetEachTransaction() {
                                 <strong>Inventory: </strong>
                                 {items.inventoryItem}
                               </div>
-                              {(openedBusiness == "myBusiness" ||
-                                employeeRole?.includes("Sales")) && (
+                              {showSalesColumns &&
+                                (openedBusiness == "myBusiness" ||
+                                  employeeRole?.includes("Sales")) && (
                                 <>
                                   <div>
                                     <strong>Unit Price: </strong>
@@ -427,14 +577,18 @@ function GetEachTransaction() {
                                   </div>
                                 </>
                               )}
-                              <div>
-                                <strong>Payment Date: </strong>
-                                {DateFormatter(items.creditPaymentDate)}
-                              </div>
-                              <div>
-                                <strong>Sales Type : </strong>
-                                {items.salesTypeValues}
-                              </div>
+                              {showSalesColumns && (
+                                <>
+                                  <div>
+                                    <strong>Payment Date: </strong>
+                                    {DateFormatter(items.creditPaymentDate)}
+                                  </div>
+                                  <div>
+                                    <strong>Sales Type : </strong>
+                                    {items.salesTypeValues}
+                                  </div>
+                                </>
+                              )}
                               {/* {(creditPaymentDate, creditsalesQty,)} */}
                               <div>
                                 <strong>Broken QTY: </strong>
@@ -510,6 +664,7 @@ function GetEachTransaction() {
                         <TableHead className="tableHeader">
                           <TableRow>
                             <TableCell>NO</TableCell>
+                            <TableCell className="thTitle">Type</TableCell>
                             <TableCell className="thTitle">
                               Product Name
                             </TableCell>
@@ -519,8 +674,9 @@ function GetEachTransaction() {
                             <TableCell className="thTitle">
                               Registered by
                             </TableCell>
-                            {(openedBusiness == "myBusiness" ||
-                              employeeRole?.includes("Purchasing")) && (
+                            {showPurchaseColumns &&
+                              (openedBusiness == "myBusiness" ||
+                                employeeRole?.includes("Purchasing")) && (
                               <>
                                 <TableCell className="thTitle">
                                   Purchase Qty{" "}
@@ -536,8 +692,9 @@ function GetEachTransaction() {
                                 </TableCell>
                               </>
                             )}
-                            {(openedBusiness == "myBusiness" ||
-                              employeeRole?.includes("Sales")) && (
+                            {showSalesColumns &&
+                              (openedBusiness == "myBusiness" ||
+                                employeeRole?.includes("Sales")) && (
                               <>
                                 <TableCell className="thTitle">
                                   Sales Qty
@@ -553,7 +710,7 @@ function GetEachTransaction() {
                                   unit Price
                                 </TableCell>
                                 <TableCell className="thTitle">
-                                  Sales in cash
+                                  Sales amount
                                 </TableCell>
 
                                 <TableCell className="thTitle">
@@ -587,6 +744,15 @@ function GetEachTransaction() {
                               <TableRow key={"detailes_" + index}>
                                 <TableCell>{index + 1}</TableCell>
                                 <TableCell>
+                                  {typeChip(items)}
+                                  <Chip
+                                    size="small"
+                                    variant="outlined"
+                                    sx={{ ml: 1 }}
+                                    label={items.paymentType}
+                                  />
+                                </TableCell>
+                                <TableCell>
                                   {items.itemDetailInfo
                                     ? JSON.parse(items.itemDetailInfo)
                                         .productName
@@ -596,8 +762,9 @@ function GetEachTransaction() {
                                   {DateFormatter(items.registeredTimeDaily)}
                                 </TableCell>
                                 <TableCell>{items.employeeName}</TableCell>
-                                {(openedBusiness == "myBusiness" ||
-                                  employeeRole?.includes("Purchasing")) && (
+                                {showPurchaseColumns &&
+                                  (openedBusiness == "myBusiness" ||
+                                    employeeRole?.includes("Purchasing")) && (
                                   <>
                                     <TableCell>{items.purchaseQty}</TableCell>
                                     <TableCell>
@@ -616,8 +783,9 @@ function GetEachTransaction() {
                                     </TableCell>{" "}
                                   </>
                                 )}
-                                {(openedBusiness == "myBusiness" ||
-                                  employeeRole?.includes("Sales")) && (
+                                {showSalesColumns &&
+                                  (openedBusiness == "myBusiness" ||
+                                    employeeRole?.includes("Sales")) && (
                                   <>
                                     <TableCell>{items.salesQty}</TableCell>
                                     <TableCell>
@@ -717,6 +885,33 @@ function GetEachTransaction() {
                       </>
                     )}
                   </Box>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      justifyContent: "center",
+                      alignItems: "center",
+                      gap: 2,
+                      my: 1,
+                    }}
+                  >
+                    <Button
+                      size="small"
+                      disabled={page <= 1 || Processing}
+                      onClick={() => setPage((current) => current - 1)}
+                    >
+                      Previous
+                    </Button>
+                    <Typography variant="body2">
+                      Page {page} of {totalPages} ({totalRows} transactions)
+                    </Typography>
+                    <Button
+                      size="small"
+                      disabled={page >= totalPages || Processing}
+                      onClick={() => setPage((current) => current + 1)}
+                    >
+                      Next
+                    </Button>
+                  </Box>
                 </div>
 
                 {/*ModalToEditEachTransaction  */}
@@ -740,16 +935,21 @@ function GetEachTransaction() {
                     ShowDeleteConfirmationModal={ShowDeleteConfirmationModal}
                   />
                 )}
-              </div>
             </div>
+          ) : (
+            <Chip
+              sx={{ margin: "10px 0" }}
+              color="error"
+              label={`No ${
+                transactionTab === "all"
+                  ? "Sales or Purchase"
+                  : transactionTab === "sales"
+                    ? "Sales"
+                    : "Purchase"
+              } Transaction Data Found`}
+            />
           )}
         </div>
-      ) : (
-        <Chip
-          sx={{ margin: "10px 0" }}
-          color="error"
-          label="No Sales or Buys Transaction Data Found "
-        />
       )}
     </div>
   );
