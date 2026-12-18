@@ -2,8 +2,8 @@ import React from "react";
 import { Snackbar, SnackbarContent } from "@mui/material";
 import Button from "@mui/material/Button";
 import CloseIcon from "@mui/icons-material/Close";
-import CheckCircleIcon from "@material-ui/icons/CheckCircle";
-import ErrorIcon from "@material-ui/icons/Error";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import ErrorIcon from "@mui/icons-material/Error";
 
 function CustomSnackbar({ open, message, type, onClose, toastingTime }) {
   const handleClose = (event, reason) => {

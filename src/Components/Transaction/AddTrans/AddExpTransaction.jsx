@@ -114,7 +114,7 @@ function AddExpTransaction() {
           ...previousData,
           showExpencesRecods: false,
           showBuyAndSales: false,
-          searchTarget: "getLast10records",
+          searchTarget: "recent",
           showSearchForm: false,
         }));
         setTimeout(() => {
@@ -122,7 +122,7 @@ function AddExpTransaction() {
             ...previousData,
             showExpencesRecods: true,
             showBuyAndSales: false,
-            searchTarget: "getLast10records",
+            searchTarget: "recent",
           }));
         }, 10);
         handleClose();

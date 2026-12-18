@@ -65,13 +65,14 @@ function GetEachTransaction() {
       let OB = {
         currentDates: currentDay ? currentDay : Today,
         businessId,
-        productId: targetproductId,
+        productId: targetproductId || undefined,
         businessName,
         token,
         searchInput,
         fromDate,
         toDate,
         searchTarget,
+        limit: 10,
       };
       setProcessing(true);
       setErrorsOrSuccess();

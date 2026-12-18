@@ -9,7 +9,7 @@ import {
   Typography,
 } from "@mui/material";
 import React, { useState } from "react";
-import CloseIcon from "@material-ui/icons/Close";
+import CloseIcon from "@mui/icons-material/Close";
 import singleSalesCss from "../../../CSS/AddSingleSales.module.css";
 import CurrencyFormatter, { ButtonProcessing } from "../../Utilities/Utility";
 import axios from "axios";

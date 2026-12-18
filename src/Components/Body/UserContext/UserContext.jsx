@@ -17,9 +17,9 @@ function UserContext(props) {
   const [singleSalesInputValues, setSinlgeSalesInputValues] = useState({
     toDate: currentDates(),
     fromDate: currentDates(),
-    ProductId: "getLast10records",
-    // it consideres target of search
-    searchTarget: "getLast10records",
+    ProductId: null,
+    // it considers target of search
+    searchTarget: "recent",
     expencesId: null,
     searchTransactions: false,
     showCreditRecords: false,

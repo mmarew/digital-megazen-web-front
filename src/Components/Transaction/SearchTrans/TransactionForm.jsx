@@ -254,7 +254,7 @@ function TransactionForm({ data }) {
                   showSearchForm: false,
                   showExpencesRecods: true,
                   showBuyAndSales: true,
-                  searchTarget: "getLast10records",
+                  searchTarget: "recent",
                 }));
               }}
             >

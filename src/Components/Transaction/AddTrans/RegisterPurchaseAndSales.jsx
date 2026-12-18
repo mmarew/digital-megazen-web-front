@@ -109,7 +109,14 @@ function RegisterPurchaseAndSales({ data }) {
       formData.set("businessId", localStorage.getItem("businessId"));
       let formInputKeyes = Object.keys(formInputValues);
       formInputKeyes.forEach((key) => {
-        formData.set(key, formInputValues[key]);
+        const value = formInputValues[key];
+        if (value === null || value === undefined || value === "") {
+          // FormData would otherwise send the literal string "null"/""
+          // and validation would reject optional fields.
+          formData.delete(key);
+        } else {
+          formData.set(key, value);
+        }
       });
       // formData.append("formInputValues", JSON.stringify(formInputValues));
 
@@ -139,7 +146,7 @@ function RegisterPurchaseAndSales({ data }) {
           return {
             ...previousState,
             showSearchForm: false,
-            searchTarget: "getLast10records",
+            searchTarget: "recent",
             showBuyAndSales: false,
             showExpencesRecods: false,
           };
@@ -150,7 +157,7 @@ function RegisterPurchaseAndSales({ data }) {
             return {
               ...previousState,
               showSearchForm: false,
-              searchTarget: "getLast10records",
+              searchTarget: "recent",
               showBuyAndSales: true,
             };
           });
