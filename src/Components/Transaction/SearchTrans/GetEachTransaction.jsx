@@ -129,6 +129,10 @@ function GetEachTransaction(props) {
   const [paymentFilter, setPaymentFilter] = useState("all");
   const [page, setPage] = useState(1);
   const [totalRows, setTotalRows] = useState(0);
+  const [summary, setSummary] = useState({
+    salesAmount: 0,
+    purchaseAmount: 0,
+  });
   const PAGE_SIZE = 10;
 
   const showSalesColumns = transactionTab !== "purchase";
@@ -240,6 +244,17 @@ function GetEachTransaction(props) {
       }
       const rows = Array.isArray(responce.data.data) ? responce.data.data : [];
       const data = rows.map(mapRowToDisplay);
+      const apiSummary = responce.data.summary || {};
+      setSummary((prev) => ({
+        salesAmount:
+          endpoint === "Purchase"
+            ? 0
+            : Number(apiSummary.salesAmount ?? apiSummary.totalAmount ?? 0),
+        purchaseAmount:
+          endpoint === "Sales"
+            ? 0
+            : Number(apiSummary.purchaseAmount ?? apiSummary.totalAmount ?? 0),
+      }));
       setTotalRows(Number(responce.data.total || 0));
       setDailyTransaction(data);
       setmergedDataArray(data);
@@ -364,6 +379,20 @@ function GetEachTransaction(props) {
               <MenuItem value="credit">Credit</MenuItem>
               <MenuItem value="debt">Debt</MenuItem>
             </Select>
+            <Typography variant="body2" sx={{ ml: "auto", color: "text.secondary" }}>
+              {searchTarget &&
+              !["recent", "getLast10records", "getLastRecord"].includes(
+                searchTarget
+              )
+                ? `${fromDate || "..."} to ${toDate || "..."}`
+                : "All dates"}
+              {" • "}
+              {transactionTab === "all"
+                ? "Sales and Purchases"
+                : transactionTab === "sales"
+                  ? "Sales"
+                  : "Purchases"}
+            </Typography>
           </Box>
           {ErrorsOrSuccess && (
             <SuccessOrError
@@ -380,8 +409,8 @@ function GetEachTransaction(props) {
                 (openedBusiness == "myBusiness" ||
                   employeeRole?.includes("Sales")) && (
                   <div>
-                    Sales amount:-{" "}
-                    {CurrencyFormatter(netCahFlowValue.totalSalesRevenue)}
+                    <strong>Sales amount (all filtered rows):</strong>{" "}
+                    {CurrencyFormatter(summary.salesAmount)}
                   </div>
                 )}
 
@@ -389,8 +418,8 @@ function GetEachTransaction(props) {
                 (openedBusiness == "myBusiness" ||
                   employeeRole?.includes("Purchasing")) && (
                   <div>
-                    Purchase cost:-{" "}
-                    {CurrencyFormatter(netCahFlowValue.totalCost)}
+                    <strong>Purchase cost (all filtered rows):</strong>{" "}
+                    {CurrencyFormatter(summary.purchaseAmount)}
                   </div>
                 )}
 
@@ -443,12 +472,13 @@ function GetEachTransaction(props) {
                               {items.employeeName}
                             </div>
                             <div>
-                              <strong>Type: </strong>
-                              {typeChip(items)}
+                              <strong>Payment: </strong>
+                              {transactionTab === "all" &&
+                                typeChip(items)}
                               <Chip
                                 size="small"
                                 variant="outlined"
-                                sx={{ ml: 1 }}
+                                sx={{ ml: transactionTab === "all" ? 1 : 0 }}
                                 label={items.paymentType}
                               />
                             </div>
@@ -501,20 +531,18 @@ function GetEachTransaction(props) {
                                 <>
                                   <div>
                                     <strong>Sales QTY: </strong>
-                                    {items.salesQty ? items.salesQty : 0}
-                                  </div>
-                                  <div>
-                                    <strong>Sales QTY Credit: </strong>
-                                    {items.creditsalesQty
-                                      ? items.creditsalesQty
-                                      : 0}
+                                    {Number(items.salesQty || 0) +
+                                      Number(items.creditsalesQty || 0)}
                                   </div>
                                 </>
                               )}
                             <div
                               style={{
                                 color: "white",
-                                backgroundColor: "green",
+                                backgroundColor:
+                                  Number(items.inventoryItem) < 0
+                                    ? "#c62828"
+                                    : "green",
                               }}
                             >
                               <strong>Inventory: </strong>
@@ -620,7 +648,6 @@ function GetEachTransaction(props) {
                       <TableHead className="tableHeader">
                         <TableRow>
                           <TableCell>NO</TableCell>
-                          <TableCell className="thTitle">Type</TableCell>
                           <TableCell className="thTitle">
                             Product Name
                           </TableCell>
@@ -656,9 +683,6 @@ function GetEachTransaction(props) {
                                   Sales Qty
                                 </TableCell>
                                 <TableCell className="thTitle">
-                                  Sales Qty Credit
-                                </TableCell>
-                                <TableCell className="thTitle">
                                   {" "}
                                   Sales Type
                                 </TableCell>
@@ -682,7 +706,7 @@ function GetEachTransaction(props) {
                             openedBusiness !== "employersBusiness" && (
                               <TableCell className="thTitle">
                                 {" "}
-                                Update / Delete{" "}
+                                Actions{" "}
                               </TableCell>
                             )}
                         </TableRow>
@@ -693,18 +717,15 @@ function GetEachTransaction(props) {
                             <TableRow key={"detailes_" + index}>
                               <TableCell>{index + 1}</TableCell>
                               <TableCell>
-                                {typeChip(items)}
-                                <Chip
-                                  size="small"
-                                  variant="outlined"
-                                  sx={{ ml: 1 }}
-                                  label={items.paymentType}
-                                />
-                              </TableCell>
-                              <TableCell>
-                                {items.itemDetailInfo
-                                  ? JSON.parse(items.itemDetailInfo).productName
-                                  : ""}
+                                {transactionTab === "all" && (
+                                  <Box sx={{ mb: 0.5 }}>
+                                    {typeChip(items)}
+                                  </Box>
+                                )}
+                                {items.productName ||
+                                  (items.itemDetailInfo
+                                    ? JSON.parse(items.itemDetailInfo).productName
+                                    : "")}
                               </TableCell>
                               <TableCell>
                                 {DateFormatter(items.registeredTimeDaily)}
@@ -735,9 +756,9 @@ function GetEachTransaction(props) {
                                 (openedBusiness == "myBusiness" ||
                                   employeeRole?.includes("Sales")) && (
                                   <>
-                                    <TableCell>{items.salesQty}</TableCell>
                                     <TableCell>
-                                      {items.creditsalesQty}
+                                      {Number(items.salesQty || 0) +
+                                        Number(items.creditsalesQty || 0)}
                                     </TableCell>
                                     <TableCell>
                                       {Number(items.creditsalesQty) > 0 ||
@@ -761,7 +782,18 @@ function GetEachTransaction(props) {
                                     </TableCell>
                                   </>
                                 )}{" "}
-                              <TableCell>{items.inventoryItem}</TableCell>
+                              <TableCell
+                                sx={{
+                                  color:
+                                    Number(items.inventoryItem) < 0
+                                      ? "error.main"
+                                      : "inherit",
+                                  fontWeight:
+                                    Number(items.inventoryItem) < 0 ? 700 : 400,
+                                }}
+                              >
+                                {items.inventoryItem}
+                              </TableCell>
                               {/* {(creditPaymentDate, creditsalesQty,)} */}
                               <TableCell> {items.brokenQty} </TableCell>
                               <TableCell> {items.Description}</TableCell>

@@ -13,6 +13,7 @@ import {
   Chip,
   Select,
   Checkbox,
+  Button,
 } from "@mui/material";
 import { ConsumeableContext } from "../Body/UserContext/UserContext";
 import { DateFormatter } from "../Body/Date/currentDate";
@@ -55,6 +56,49 @@ function GetMinimumQty({ setFetchedDataLength }) {
     }
   }
 
+  const [stockMessage, setStockMessage] = useState("");
+
+  async function checkStockConsistency() {
+    try {
+      const response = await api.get("Balance/check", { params: { businessId } });
+      const result = response.data?.data;
+      if (!result) {
+        setStockMessage("Check failed. Try again.");
+        return;
+      }
+      if (result.consistent) {
+        setStockMessage("Stock is correct. No difference found.");
+      } else {
+        setStockMessage(
+          `${result.mismatches.length} product(s) have wrong stock. Use Rebuild stock to fix it.`
+        );
+      }
+    } catch (error) {
+      setStockMessage("Check failed. Try again.");
+    }
+  }
+
+  async function rebuildStock() {
+    if (
+      !window.confirm(
+        "Rebuild stock from sales and purchases? Manual adjustments are kept."
+      )
+    ) {
+      return;
+    }
+    try {
+      const response = await api.post("Balance/rebuild", { businessId });
+      if (response.data?.Message === "Success") {
+        setStockMessage("Stock rebuilt from sales and purchases.");
+        getQtyFromServer();
+      } else {
+        setStockMessage("Rebuild failed. Try again.");
+      }
+    } catch (error) {
+      setStockMessage("Rebuild failed. Try again.");
+    }
+  }
+
   useEffect(() => {
     getQtyFromServer();
   }, []);
@@ -67,6 +111,15 @@ function GetMinimumQty({ setFetchedDataLength }) {
         <>
           <br />
           <h5>Current Minimum Qty and Inventory</h5>
+          <Box sx={{ display: "flex", gap: 1, alignItems: "center", mb: 1 }}>
+            <Button variant="outlined" size="small" onClick={checkStockConsistency}>
+              Check stock
+            </Button>
+            <Button variant="outlined" size="small" onClick={rebuildStock}>
+              Rebuild stock
+            </Button>
+            {stockMessage && <span>{stockMessage}</span>}
+          </Box>
           {MinimumQty.progress === "wait" ? (
             <h4>Please wait...</h4>
           ) : MinimumQty?.data?.length > 0 ? (

@@ -149,6 +149,27 @@ function RegisterPurchaseAndSales({ data }) {
       }
       if (rawSalesQty > 0) {
         const saleData = buildCommon();
+        if (purchaseQty === 0) {
+          try {
+            const stockRes = await api.get("Balance/stock", {
+              params: { businessId, productId: items.ProductId },
+            });
+            const stockRow = (stockRes.data?.data || [])[0];
+            const available = Number(stockRow?.stock ?? 0);
+            if (rawSalesQty > available) {
+              const proceed = window.confirm(
+                `Not enough stock. Available: ${available}. Sell ${rawSalesQty} anyway? Stock will go negative.`
+              );
+              if (!proceed) {
+                setProcessing(false);
+                return;
+              }
+              saleData.set("allowNegativeStock", "true");
+            }
+          } catch {
+            // If the stock check fails, the server still checks the stock.
+          }
+        }
         saleData.set("cashQty", isCredit ? 0 : rawSalesQty);
         saleData.set("creditQty", isCredit ? rawSalesQty : 0);
         saleData.set(
@@ -408,17 +429,8 @@ function RegisterPurchaseAndSales({ data }) {
                         name="purchasePaymentType"
                         value={formInputValues?.purchasePaymentType}
                       >
-                        {/*  */}
                         <MenuItem value="On cash">On cash</MenuItem>
-                        {formInputValues?.useNewCost
-                          ? formInputValues.newUnitCost > 0 &&
-                            formInputValues?.purchaseQty > 0 && (
-                              <MenuItem value="On debt">On debt</MenuItem>
-                            )
-                          : RegisterableItems?.items?.productsUnitCost > 0 &&
-                            formInputValues?.purchaseQty > 0 && (
-                              <MenuItem value="On debt">On debt</MenuItem>
-                            )}
+                        <MenuItem value="On debt">On debt (buy on credit)</MenuItem>
                         <MenuItem value="By bank">By Bank</MenuItem>
                         {/* <MenuItem value="Free gift">Free Gift</MenuItem> */}
                       </Select>
