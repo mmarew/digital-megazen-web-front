@@ -10,11 +10,18 @@ let UpdateBusinesssName = async (
   let businessId = "businessName_" + targetBusinessId,
     businessname = $("#" + businessId).val();
   setShowProgressBar(true);
-  let updateRes = await axios.post(`${serverAddress}updateBusinessName/`, {
-    businessname,
-    targetBusinessId,
-    token: localStorage.getItem("storeToken"),
-  });
+  let updateRes = await axios.put(
+    `${serverAddress}business/updateBusinessName`,
+    {
+      businessname,
+      targetBusinessId,
+    },
+    {
+      headers: {
+        "x-access-token": localStorage.getItem("storeToken"),
+      },
+    }
+  );
   setShowProgressBar(false);
   let data = updateRes.data.data;
   if (data == "reservedByOtherBusiness") {

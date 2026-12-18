@@ -51,8 +51,10 @@ function MiddleBusiness({}) {
       if (!token || token == "undefined") {
         return Navigate("/login");
       }
-      let results = await axios.post(`${serverAddress}business/getBusiness`, {
-        token,
+      let results = await axios.get(`${serverAddress}business/getBusiness`, {
+        headers: {
+          "x-access-token": token,
+        },
       });
 
       setShowProgressBar(false);

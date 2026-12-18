@@ -90,7 +90,7 @@ function AddExpencesItems(props) {
               className="inputToCotsRegistration"
               required
               type="date"
-              name="date"
+              name="registrationDate"
               id="dateIdInCost"
             />
             <br />

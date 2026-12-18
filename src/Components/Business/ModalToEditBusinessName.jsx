@@ -18,12 +18,16 @@ function ModalToEditBusinessName({
   const handleFormSubmit = async (e) => {
     e.preventDefault();
     setProcessing(true);
-    let updateRes = await axios.post(
+    let updateRes = await axios.put(
       `${serverAddress}business/updateBusinessName`,
       {
-        token: localStorage.getItem("storeToken"),
         businessname: updatedBusinessName,
         targetBusinessId: businessId,
+      },
+      {
+        headers: {
+          "x-access-token": localStorage.getItem("storeToken"),
+        },
       }
     );
     getBusiness();
