@@ -26,7 +26,7 @@ function Profile() {
     settargetRender("EditProfile");
   };
   let Logout = async () => {
-    ["storeToken", "businessId", "businessName", "ownersName", "forgetUniqueId"].forEach((key) =>
+    ["storeToken", "businessId", "businessName", "ownersName"].forEach((key) =>
       localStorage.removeItem(key)
     );
     let storeToken = localStorage.getItem("storeToken");

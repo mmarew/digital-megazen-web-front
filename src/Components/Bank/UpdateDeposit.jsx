@@ -15,6 +15,9 @@ function UpdateDeposit({ data }) {
   let formData = new FormData();
   const [depositData, setDepositData] = useState({
     ...editBankDeposit.depositData,
+    businessId:
+      editBankDeposit.depositData?.businessId ||
+      localStorage.getItem("businessId"),
   });
   const [filesData, setFilesData] = useState(null);
   let handleInputsChange = (e) => {

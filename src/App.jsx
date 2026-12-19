@@ -14,7 +14,6 @@ import Help from "./Pages/Help";
 import NavBar from "./Components/Nav/MuiNav";
 import ForgetPassword from "./Pages/ForgetPassword";
 import OpenBusinessHome from "./Pages/OpenBusinessHome";
-import Admin from "./Pages/Admin";
 import Business from "./Pages/Business";
 import OpenBusiness from "./Pages/OpenBusiness/OpenBusiness";
 import RegisterEmployersProducts from "./Pages/RegisterEmployersProducts";
@@ -47,7 +46,6 @@ function App() {
             <Route path="view" element={<Transaction />} />
           </Route>
 
-          <Route path="/admin" element={<Admin />} />
           <Route path="/Transaction" element={<Transaction />} />
           <Route path="/forgetPaassword" element={<ForgetPassword />} />
           <Route path="/Employee" element={<Employee />} />

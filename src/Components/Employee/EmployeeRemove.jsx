@@ -28,8 +28,10 @@ const MyModal = ({ removeModal, employeeId, getBusinessEmployee }) => {
     e.preventDefault();
     try {
       setProcessing(true);
+      const businessId = localStorage.getItem("businessId");
       let response = await api.post(serverAddress + "removeEmployees/", {
         employeeId,
+        businessId,
         userPassword,
       });
 

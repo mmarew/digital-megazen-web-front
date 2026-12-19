@@ -23,7 +23,10 @@ function InsertDeposite() {
   let formData = new FormData();
   let serverAddress = localStorage.getItem("targetUrl");
   let businessId = localStorage.getItem("businessId");
-  const [textData, setTextData] = useState({ ...depositFormat });
+  const [textData, setTextData] = useState({
+    ...depositFormat,
+    businessId: localStorage.getItem("businessId"),
+  });
   const [errorsOrSuccesses, setErrorsOrSuccesses] = useState({
     Message: "",
     Detail: "",
@@ -53,7 +56,10 @@ function InsertDeposite() {
         Navigate("/OpenBusiness/transaction/bankDeposit");
       });
       setProcessing(false);
-      setTextData({ ...depositFormat });
+      setTextData({
+      ...depositFormat,
+      businessId: localStorage.getItem("businessId"),
+    });
       let fileInput = document.querySelector(' [name="selectedFile"]');
       fileInput.value = "";
       setErrorsOrSuccesses({

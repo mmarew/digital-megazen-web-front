@@ -77,6 +77,7 @@ const GetCreditListEdit = ({
     setProcessing(true);
     try {
       let Result = await api.post(serverAddress + "updatePartiallyPaidInfo", {
+        businessId: localStorage.getItem("businessId"),
         data: partiallyPaidInfo,
         businessName,
         DeletableInfo,

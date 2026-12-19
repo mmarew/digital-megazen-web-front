@@ -37,11 +37,13 @@ function AddTotalSales({ Time }) {
       [e.target.name]: e.target.value,
       ProductsList,
       businessName,
+      businessId: BusinessId,
       BusinessId,
     });
   };
   let getRegisteredProducts = async () => {
     let Response = await api.post(serverAddress + "getRegisteredProducts/", {
+      businessId: BusinessId,
       BusinessId,
       businessName,
     });

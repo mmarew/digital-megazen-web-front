@@ -7,7 +7,6 @@ import { Link, useNavigate } from "react-router-dom";
 import ErrorHandler from "../Components/Utilities/ErrorHandler";
 import ErrorDisplayer from "../Components/Utilities/ErrorDisplayer";
 import ImgApp from "../ImgSlider";
-import sendRequestViaWS from "../Components/Utilities/sendRequestViaWS";
 
 function ForgetPassword() {
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -43,9 +42,11 @@ function ForgetPassword() {
       const response = await api.post(serverUrl + "forgetRequest/", {
         phoneNumber,
       });
-      let { data, uniqueId } = response.data;
-      localStorage.setItem("forgetUniqueId", uniqueId);
-      sendRequestViaWS(uniqueId);
+      localStorage.removeItem("forgetUniqueId");
+      const message = response?.data?.data;
+      if (message) {
+        setErrors({ Message: "SUCCESS", Detail: message });
+      }
       setshowForms({ ...showForms, showPhoneNumber: false, showPinCode: true });
 
       setProcessing(false);
@@ -59,12 +60,10 @@ function ForgetPassword() {
     e.preventDefault();
     try {
       setProcessing(true);
-      let forgetUniqueId = localStorage.getItem("forgetUniqueId");
       setErrors({ Message: null, Detail: null });
       const response = await api.post(serverUrl + "verifyPin/", {
         phoneNumber,
         pincode,
-        forgetUniqueId,
       });
       setProcessing(false);
       if (response.data.data === "correctPin") {
@@ -96,7 +95,6 @@ function ForgetPassword() {
       const response = await api.post(serverUrl + "updateChangeInpassword/", {
         phoneNumber,
         password,
-        forgetUniqueId: localStorage.getItem("forgetUniqueId"),
       });
       if (response.data.data === "passwordChanged") {
         navigate("/login");
