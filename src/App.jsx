@@ -33,6 +33,7 @@ import GetDeposit from "./Components/Bank/GetDeposit";
 import InsertDeposite from "./Components/Bank/InsertDeposit";
 import PrivacyPolicy from "./Pages/Privacy/PrivacyPolicy";
 import Footer from "./Components/Footer/Footer";
+import { BUSINESS_OPEN_PATH } from "./utils/businessRoute";
 function App() {
   return (
     <div className="App">
@@ -117,7 +118,7 @@ function App() {
             }
           />
 
-          <Route path="/OpenBusiness" element={<OpenBusiness />}>
+          <Route path={BUSINESS_OPEN_PATH} element={<OpenBusiness />}>
             <Route path="" element={<OpenBusinessHome />} />
             <Route path="Items" element={<Items />} />
             <Route path="Employee" element={<Employee />} />

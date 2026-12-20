@@ -23,6 +23,7 @@ import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import SuccessOrError from "../Body/Others/SuccessOrError";
 import ErrorHandler from "../Utilities/ErrorHandler";
 import WellcomeInfo from "../Utilities/WellcomeInfo";
+import { businessOpenUrl } from "../../utils/businessRoute";
 function MiddleBusiness({}) {
   let ModalData = {
     Open: false,
@@ -95,21 +96,24 @@ function MiddleBusiness({}) {
     businessID,
     ownersId,
     businessName,
-    employeeRole
+    employeeRole,
+    businessUUID
   ) => {
     localStorage.setItem("employeeRole", employeeRole);
     localStorage.setItem("businessId", businessID);
     localStorage.setItem("businessName", businessName);
     localStorage.setItem("businessOwnreId", ownersId);
+    localStorage.setItem("businessUUID", businessUUID);
     localStorage.setItem("openedBusiness", "employersBusiness");
-    Navigate("/OpenBusiness");
+    Navigate(businessOpenUrl(businessUUID));
   };
-  let openThisBusiness = (businessId, businessName) => {
+  let openThisBusiness = (businessId, businessName, businessUUID) => {
     try {
       localStorage.setItem("businessId", businessId);
       localStorage.setItem("businessName", businessName);
+      localStorage.setItem("businessUUID", businessUUID);
       localStorage.setItem("openedBusiness", "myBusiness");
-      Navigate("/OpenBusiness");
+      Navigate(businessOpenUrl(businessUUID));
     } catch (error) {
       alert("unable to open business");
     }
@@ -205,7 +209,8 @@ function MiddleBusiness({}) {
                             onClick={() =>
                               openThisBusiness(
                                 datas.BusinessID,
-                                datas.BusinessName
+                                datas.BusinessName,
+                                datas.businessUUID
                               )
                             }
                             variant="outlined"
@@ -344,7 +349,8 @@ function MiddleBusiness({}) {
                                   items.BusinessID,
                                   items.ownerId,
                                   items.BusinessName,
-                                  items.employeeRole
+                                  items.employeeRole,
+                                  items.businessUUID
                                 );
                               }}
                               className=""

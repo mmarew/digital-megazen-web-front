@@ -7,6 +7,7 @@ import ErrorHandler from "../Utilities/ErrorHandler";
 import SuccessOrError from "../Body/Others/SuccessOrError";
 import { useNavigate } from "react-router-dom";
 import { ConsumeableContext } from "../Body/UserContext/UserContext";
+import { businessOpenUrl } from "../../utils/businessRoute";
 
 let depositFormat = {
   depositedDate: currentDates(),
@@ -53,7 +54,7 @@ function InsertDeposite() {
       );
       Navigate("/waiiting");
       setTimeout(() => {
-        Navigate("/OpenBusiness/transaction/bankDeposit");
+        Navigate(businessOpenUrl("", "/transaction/bankDeposit"));
       });
       setProcessing(false);
       setTextData({

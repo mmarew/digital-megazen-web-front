@@ -16,12 +16,69 @@ import OpenBusinessLeftSide from "../../Components/OPEN/OpenBusinessLeftSide";
 import HoverableLink from "../../Components/Body/HoverableLink";
 import { LogoutofThisPage } from "../../Components/Logout/Logout";
 import WellcomeInfo from "../../Components/Utilities/WellcomeInfo";
+import api from "../../api/client.js";
+import { API_BASE_URL } from "../../config/env";
+import {
+  readBusinessUuid,
+  withBusinessUuid,
+  BUSINESS_OPEN_PATH,
+} from "../../utils/businessRoute";
 
 function OpenBusiness() {
   const [HoverableTitle, setHoverableTitle] = useState("");
+  const [businessReady, setBusinessReady] = useState(false);
   let Navigate = useNavigate();
   const { ownersName, setownersName, ShowProgressBar, setShowProgressBar } =
     ConsumeableContext();
+  const location = useLocation();
+
+  // The URL is the only source of truth for which business is open.
+  // Opening or sharing /OpenBusiness?businessId=<uuid> loads that business
+  // from the server and fills the context used by the child pages.
+  useEffect(() => {
+    let cancelled = false;
+    const hydrate = async () => {
+      const token = localStorage.getItem("storeToken");
+      if (!token || token === "undefined" || token === "null") {
+        Navigate("/login", { replace: true });
+        return;
+      }
+      const businessUUID = readBusinessUuid(location.search);
+      if (!businessUUID) {
+        Navigate("/", { replace: true });
+        return;
+      }
+      setBusinessReady(false);
+      try {
+        const response = await api.get(
+          `${API_BASE_URL}business/open?businessuuid=${encodeURIComponent(
+            businessUUID
+          )}`
+        );
+        const context = response.data;
+        if (!context || !context.businessId) {
+          Navigate("/", { replace: true });
+          return;
+        }
+        if (cancelled) return;
+        localStorage.setItem("businessId", context.businessId);
+        localStorage.setItem("businessUUID", context.businessUUID);
+        localStorage.setItem("businessName", context.businessName);
+        localStorage.setItem("businessOwnreId", context.businessOwnreId);
+        localStorage.setItem("openedBusiness", context.openedBusiness);
+        localStorage.setItem("employeeRole", context.employeeRole || "[]");
+        setownersName(localStorage.getItem("ownersName"));
+        setBusinessReady(true);
+      } catch (error) {
+        if (!cancelled) Navigate("/", { replace: true });
+      }
+    };
+    hydrate();
+    return () => {
+      cancelled = true;
+    };
+  }, [location.search, Navigate, setownersName]);
+
   useEffect(() => {
     setownersName(localStorage.getItem("ownersName"));
   }, []);
@@ -52,7 +109,6 @@ function OpenBusiness() {
     handleMenuClose();
   };
   const [activeTab, setActiveTab] = useState("Home");
-  const location = useLocation();
   useEffect(() => {
     setActiveTab(location.pathname);
   }, [location]);
@@ -97,11 +153,13 @@ function OpenBusiness() {
                 // style={{ display: "none  !important" }}
                 title="Open Business"
                 onClick={() => {
-                  Navigate("/OpenBusiness");
+                  Navigate(withBusinessUuid(BUSINESS_OPEN_PATH));
                   registerItems("Home");
                 }}
                 className={`${
-                  activeTab == "/OpenBusiness" ? openBusinessCss.activeLink : ""
+                  activeTab == BUSINESS_OPEN_PATH
+                    ? openBusinessCss.activeLink
+                    : ""
                 }`}
                 name="gotoHome"
                 id="OpenBusiness"
@@ -120,13 +178,13 @@ function OpenBusiness() {
                 title="Transaction"
                 onClick={(e) => {
                   handleTransaction();
-                  Navigate("transaction");
+                  Navigate(withBusinessUuid("transaction"));
                   registerItems("Transaction");
                   setHoverableTitle();
                 }}
                 className={`${
                   typeof activeTab === "string" &&
-                  activeTab?.startsWith("/OpenBusiness/transaction")
+                  activeTab?.startsWith(`${BUSINESS_OPEN_PATH}/transaction`)
                     ? openBusinessCss.activeLink
                     : ""
                 }`}
@@ -149,12 +207,12 @@ function OpenBusiness() {
                 <span
                   title="Add Item"
                   onClick={() => {
-                    Navigate("Items");
+                    Navigate(withBusinessUuid("Items"));
                     registerItems("addItem");
                   }}
                   className={`${
                     typeof activeTab === "string" &&
-                    activeTab?.startsWith("/OpenBusiness/Items")
+                    activeTab?.startsWith(`${BUSINESS_OPEN_PATH}/Items`)
                       ? openBusinessCss.activeLink
                       : ""
                   }`}
@@ -177,12 +235,12 @@ function OpenBusiness() {
               <span
                 title="Search"
                 onClick={() => {
-                  Navigate("search");
+                  Navigate(withBusinessUuid("search"));
                   registerItems("Search");
                 }}
                 className={`${
                   typeof activeTab === "string" &&
-                  activeTab?.startsWith("/OpenBusiness/search")
+                  activeTab?.startsWith(`${BUSINESS_OPEN_PATH}/search`)
                     ? openBusinessCss.activeLink
                     : ""
                 }`}
@@ -275,7 +333,7 @@ function OpenBusiness() {
                         onClick={registerItems}
                         className={openBusinessCss.openBusinessTab}
                         name="Employee"
-                        to="Employee"
+                        to={withBusinessUuid("Employee")}
                         id="Employee"
                       >
                         <IconButton
@@ -303,7 +361,7 @@ function OpenBusiness() {
         </AppBar>
       </div>
       <main className={openBusinessCss.MainWrapper}>
-        {screenSize > 768 && (
+        {screenSize > 768 && businessReady && (
           <div className={openBusinessCss.leftSideDiv}>
             <OpenBusinessLeftSide />
           </div>
@@ -312,7 +370,7 @@ function OpenBusiness() {
           <WellcomeInfo Message={`Welcome to  ${businessName}`} />
 
           <div className={openBusinessCss.businessInfoWrapper}>
-            <Outlet />
+            {businessReady ? <Outlet /> : <LinearProgress />}
             {ShowProgressBar && (
               <Box sx={{ padding: "10px 0" }}>
                 <LinearProgress />

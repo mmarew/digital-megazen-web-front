@@ -17,6 +17,7 @@ import {
 } from "@mui/material";
 import { ConsumeableContext } from "../Body/UserContext/UserContext";
 import { DateFormatter } from "../Body/Date/currentDate";
+import { businessOpenUrl } from "../../utils/businessRoute";
 import ErrorHandler from "../Utilities/ErrorHandler";
 import { Link } from "react-router-dom";
 
@@ -264,7 +265,10 @@ function GetMinimumQty({ setFetchedDataLength }) {
               <p>You haven't registered any transactions.</p>
               <p>
                 To view minimum quantity, please register some transactions.{" "}
-                <Link className="linkStyles" to="/OpenBusiness/transaction">
+                <Link
+                  className="linkStyles"
+                  to={businessOpenUrl("", "/transaction")}
+                >
                   Click here
                 </Link>{" "}
                 to make registration.

@@ -12,6 +12,10 @@ import GetCreditLists from "../../../Components/CreditMGMT/GetCreditLists";
 import { fetchExpencesItemsFromServer } from "../../../Components/Expences/GetExpencesLists";
 import GetDeposit from "../../../Components/Bank/GetDeposit";
 import { ConsumeableContext } from "../../../Components/Body/UserContext/UserContext";
+import {
+  withBusinessUuid,
+  businessOpenUrl,
+} from "../../../utils/businessRoute";
 import NetCashFlow from "../../../Components/NetCashFlow/NetCashFlow";
 function TransactionManager({ Time }) {
   const location = useLocation();
@@ -64,7 +68,7 @@ function TransactionManager({ Time }) {
   let handleNavigations = (e) => {
     let { name } = e.target;
     steRegisterableItems((prevItems) => ({ ...prevItems, Open: true }));
-    navigate(name);
+    navigate(withBusinessUuid(name));
     setTransactionType(name);
     if (name == "bankDeposit") {
       setSinlgeSalesInputValues((revData) => ({
@@ -200,7 +204,7 @@ function TransactionManager({ Time }) {
           ) : (
             <h4>
               We can't find any products to make transaction. So please click{" "}
-              <Link className="linkStyles" to="/OpenBusiness/Items">
+              <Link className="linkStyles" to={businessOpenUrl("", "/Items")}>
                 here to add items
               </Link>{" "}
               first.

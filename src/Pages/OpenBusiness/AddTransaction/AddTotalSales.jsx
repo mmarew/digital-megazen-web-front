@@ -9,6 +9,7 @@ import { Box, Button, IconButton, Modal, TextField } from "@mui/material";
 import AddTotalSalesCss from "../../../CSS/AddTotalSales.module.css";
 import { useNavigate } from "react-router-dom";
 import { ButtonProcessing } from "../../../Components/Utilities/Utility";
+import { businessOpenUrl } from "../../../utils/businessRoute";
 function AddTotalSales({ Time }) {
   let navigate = useNavigate();
   const [Processing, setProcessing] = useState(false);
@@ -185,7 +186,7 @@ function AddTotalSales({ Time }) {
             <span
               className={AddTotalSalesCss.navigateToAddItems}
               onClick={(e) => {
-                navigate("/OpenBusiness/additems");
+                navigate(businessOpenUrl("", "/Items"));
               }}
             >
               click here to register

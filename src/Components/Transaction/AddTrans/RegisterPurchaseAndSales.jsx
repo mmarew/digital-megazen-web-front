@@ -18,6 +18,7 @@ import CurrencyFormatter from "../../Utilities/Utility";
 import SuccessOrError from "../../Body/Others/SuccessOrError";
 import { ConsumeableContext } from "../../Body/UserContext/UserContext";
 import { useNavigate } from "react-router-dom";
+import { businessOpenUrl } from "../../../utils/businessRoute";
 let inputData = {
   purchaseType: "Default",
   salesType: "On cash",
@@ -204,7 +205,7 @@ function RegisterPurchaseAndSales({ data }) {
         (res) => res.data && res.data.Message === "Success"
       );
       setTimeout(() => {
-        navigate("/OpenBusiness/transaction/");
+        navigate(businessOpenUrl("", "/transaction/"));
       });
       DateFormatter();
       setformInputValues({ ...inputData }); // Reset the form values to default

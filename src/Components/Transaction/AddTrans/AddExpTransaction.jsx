@@ -17,6 +17,7 @@ import SuccessOrError from "../../Body/Others/SuccessOrError";
 import { ConsumeableContext } from "../../Body/UserContext/UserContext";
 import ErrorHandler from "../../Utilities/ErrorHandler";
 import { useNavigate } from "react-router-dom";
+import { businessOpenUrl } from "../../../utils/businessRoute";
 function AddExpTransaction() {
   let Navigate = useNavigate();
   let {
@@ -93,7 +94,7 @@ function AddExpTransaction() {
       );
       Navigate("waitting");
       setTimeout(() => {
-        Navigate("/OpenBusiness/transaction/Expenses");
+        Navigate(businessOpenUrl("", "/transaction/Expenses"));
       });
       setFormdata(expData);
 

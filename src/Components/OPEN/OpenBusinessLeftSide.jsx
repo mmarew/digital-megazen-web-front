@@ -11,6 +11,7 @@ import iconEmployee from "../ICONS/BusinessJS/iconEmployee.svg";
 import MASETAWOSHAICONICON from "../ICONS/BusinessJS/MASETAWOSHAICON.svg";
 import { useLocation } from "react-router-dom";
 import { ConsumeableContext } from "../Body/UserContext/UserContext";
+import { withBusinessUuid, BUSINESS_OPEN_PATH } from "../../utils/businessRoute";
 function OpenBusinessLeftSide() {
   let openedBusiness = localStorage.getItem("openedBusiness");
   let employeeRole = JSON.parse(localStorage.getItem("employeeRole"));
@@ -66,21 +67,22 @@ function OpenBusinessLeftSide() {
           className={
             `${OpenBusinessLeftCss.openBusinessTabLeft} ` +
             `  ${
-              currentURL == "/OpenBusiness" && OpenBusinessLeftCss.activeClass
+              currentURL == BUSINESS_OPEN_PATH &&
+              OpenBusinessLeftCss.activeClass
             }`
           }
-          to="/OpenBusiness"
+          to={withBusinessUuid(BUSINESS_OPEN_PATH)}
         >
           <img className={OpenBusinessLeftCss.TransactionIcon} src={HomeIcon} />
           <span> Home</span>
         </Link>
         <Link
-          to="transaction"
+          to={withBusinessUuid("transaction")}
           onClick={handleTransaction}
           className={
             `${OpenBusinessLeftCss.openBusinessTabLeft} ` +
             `  ${
-              currentURL.startsWith("/OpenBusiness/transaction") &&
+              currentURL.startsWith(`${BUSINESS_OPEN_PATH}/transaction`) &&
               OpenBusinessLeftCss.activeClass
             }`
           }
@@ -98,12 +100,12 @@ function OpenBusinessLeftSide() {
         {(openedBusiness == "myBusiness" ||
           employeeRole?.includes("addItems")) && (
           <Link
-            to="Items"
+            to={withBusinessUuid("Items")}
             // onClick={markTargetedLink}
             className={
               `${OpenBusinessLeftCss.openBusinessTabLeft} ` +
               `  ${
-                currentURL.startsWith("/OpenBusiness/Items") &&
+                currentURL.startsWith(`${BUSINESS_OPEN_PATH}/Items`) &&
                 OpenBusinessLeftCss.activeClass
               }`
             }
@@ -123,7 +125,7 @@ function OpenBusinessLeftSide() {
           className={
             `${OpenBusinessLeftCss.openBusinessTabLeft} ` +
             `  ${
-              currentURL.startsWith("/OpenBusiness/search") &&
+              currentURL.startsWith(`${BUSINESS_OPEN_PATH}/search`) &&
               OpenBusinessLeftCss.activeClass
             }`
           }
@@ -149,13 +151,13 @@ function OpenBusinessLeftSide() {
         {(openedBusiness == "myBusiness" ||
           employeeRole?.includes("manageEmployees")) && (
           <Link
-            to="Employee"
+            to={withBusinessUuid("Employee")}
             id="Employee"
             // onClick={markTargetedLink}
             className={
               `${OpenBusinessLeftCss.openBusinessTabLeft} ` +
               `  ${
-                currentURL.startsWith("/OpenBusiness/Employee") &&
+                currentURL.startsWith(`${BUSINESS_OPEN_PATH}/Employee`) &&
                 OpenBusinessLeftCss.activeClass
               }`
             }
