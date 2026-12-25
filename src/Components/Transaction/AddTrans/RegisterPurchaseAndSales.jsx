@@ -316,7 +316,7 @@ function RegisterPurchaseAndSales({ data }) {
               {RegisterableItems?.items?.productName}
             </Typography>
           </Box>
-          <Typography variant="body1" component="p">
+          <Typography variant="body1" component="div">
             <form
               className={singleSalesCss.singleTransactionForm}
               onSubmit={(e) => {

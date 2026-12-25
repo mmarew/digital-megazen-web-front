@@ -1,128 +1,123 @@
-import React, { useEffect } from "react";
+import { useState } from "react";
 import helpStyles from "../CSS/Help.module.css";
-import { Outlet, useNavigate } from "react-router-dom";
+import { Outlet } from "react-router-dom";
 import LeftSideBusiness from "../Components/LeftSide/LeftSideBusiness";
 import { Button } from "@mui/material";
-// 250,250,250
-let HELP_API = [
+import PlayArrowIcon from "@mui/icons-material/PlayArrow";
+
+const HELP_API = [
   {
-    embededTo: (
-      <iframe
-        width="300"
-        height="315"
-        src="https://www.youtube.com/embed/FQ81qC--q6k?si=Spo9U1qSUdxv5U2K"
-        title="YouTube video player"
-        frameborder="0"
-        allow="fullscreen; accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        referrerpolicy="strict-origin-when-cross-origin"
-        allowfullscreen
-      ></iframe>
-    ),
+    videoId: "FQ81qC--q6k",
+    si: "Spo9U1qSUdxv5U2K",
     Description: "How to register, login and forgot password",
     url: "https://www.youtube.com/watch?v=FQ81qC--q6k",
   },
   {
-    embededTo: (
-      <iframe
-        width="300"
-        height="315"
-        src="https://www.youtube.com/embed/NWCT9229vYM?si=xAmfL2Meq-lzO0BC"
-        title="YouTube video player"
-        frameborder="0"
-        allow="fullscreen; accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        referrerpolicy="strict-origin-when-cross-origin"
-        allowfullscreen
-      ></iframe>
-    ),
+    videoId: "NWCT9229vYM",
+    si: "xAmfL2Meq-lzO0BC",
     Description: "How to create business",
     url: "https://www.youtube.com/watch?v=NWCT9229vYM",
   },
   {
-    embededTo: (
-      <iframe
-        width="300"
-        height="315"
-        src="https://www.youtube.com/embed/DnaoLIWV1ls?si=IfXfR6YLmED3SUl8"
-        title="YouTube video player"
-        frameborder="0"
-        allow="fullscreen; accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        referrerpolicy="strict-origin-when-cross-origin"
-        allowfullscreen
-      ></iframe>
-    ),
+    videoId: "DnaoLIWV1ls",
+    si: "IfXfR6YLmED3SUl8",
     Description: "how to add items",
     url: "https://www.youtube.com/watch?v=DnaoLIWV1ls",
   },
   {
-    embededTo: (
-      <iframe
-        width="300"
-        height="315"
-        src="https://www.youtube.com/embed/WLGR7dZKGZw?si=aIZaxiqX7vikxiif"
-        title="YouTube video player"
-        frameborder="0"
-        allow="fullscreen; accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        referrerpolicy="strict-origin-when-cross-origin"
-        allowfullscreen
-      ></iframe>
-    ),
+    videoId: "WLGR7dZKGZw",
+    si: "aIZaxiqX7vikxiif",
     Description: "how to make transaction registration",
     url: "https://www.youtube.com/watch?v=WLGR7dZKGZw",
   },
   {
-    embededTo: (
-      <iframe
-        width="300"
-        height="315"
-        src="https://www.youtube.com/embed/7s9FFZZ78cg?si=sUf-6NP_9wAdYZbu"
-        title="YouTube video player"
-        frameborder="0"
-        allow="fullscreen; accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        referrerpolicy="strict-origin-when-cross-origin"
-        allowfullscreen
-      ></iframe>
-    ),
+    videoId: "7s9FFZZ78cg",
+    si: "sUf-6NP_9wAdYZbu",
     Description: "how to make follow up on credit sales",
     url: "https://www.youtube.com/watch?v=7s9FFZZ78cg",
   },
   {
-    embededTo: (
-      <iframe
-        width="300"
-        height="315"
-        src="https://www.youtube.com/embed/WoTu1XoEV-E?si=WaRYFx1D8FfXyl_-"
-        title="YouTube video player"
-        frameborder="0"
-        allow="fullscreen; accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        referrerpolicy="strict-origin-when-cross-origin"
-        allowfullscreen
-      ></iframe>
-    ),
+    videoId: "WoTu1XoEV-E",
+    si: "WaRYFx1D8FfXyl_-",
     Description: "how to add employees in your business",
     url: "https://www.youtube.com/watch?v=WoTu1XoEV-E",
   },
   {
-    url: "https://www.youtube.com/watch?v=1uOt58ZH51U",
-    embededTo: (
-      <iframe
-        width="300"
-        height="315"
-        src="https://www.youtube.com/embed/1uOt58ZH51U?si=3CsGuunJvlmuBRjQ"
-        title="YouTube video player"
-        frameborder="0"
-        allow="fullscreen; fullscreen; accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        referrerpolicy="strict-origin-when-cross-origin"
-      ></iframe>
-    ),
+    videoId: "1uOt58ZH51U",
+    si: "3CsGuunJvlmuBRjQ",
     Description: "How to see inventory in your business",
+    url: "https://www.youtube.com/watch?v=1uOt58ZH51U",
   },
 ];
+
 function Help() {
-  let navigate = useNavigate();
-  let goTo = (Path) => {
-    window.open(Path, "_blank");
+  const [loadedVideos, setLoadedVideos] = useState({});
+
+  const goTo = (path) => {
+    window.open(path, "_blank");
   };
-  let storeToken = localStorage.getItem("storeToken");
+
+  // Mount each YouTube iframe only after the user clicks play to avoid eager embed overhead.
+  const renderPlayer = ({ videoId, si, Description }) => {
+    if (loadedVideos[videoId]) {
+      return (
+        <iframe
+          width="300"
+          height="315"
+          src={`https://www.youtube.com/embed/${videoId}?si=${si}&autoplay=1`}
+          title="YouTube video player"
+          frameBorder="0"
+          allow="fullscreen; accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allowFullScreen
+        />
+      );
+    }
+
+    return (
+      <button
+        type="button"
+        onClick={() =>
+          setLoadedVideos((prev) => ({ ...prev, [videoId]: true }))
+        }
+        aria-label={`Play ${Description}`}
+        style={{
+          position: "relative",
+          width: 300,
+          height: 315,
+          padding: 0,
+          border: "none",
+          cursor: "pointer",
+          backgroundColor: "#000",
+          display: "inline-flex",
+          alignItems: "center",
+          justifyContent: "center",
+          overflow: "hidden",
+        }}
+      >
+        <img
+          src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`}
+          alt={Description}
+          style={{ width: "100%", height: "100%", objectFit: "cover" }}
+        />
+        <span
+          style={{
+            position: "absolute",
+            width: 60,
+            height: 42,
+            borderRadius: 10,
+            backgroundColor: "rgba(255, 0, 0, 0.88)",
+            color: "#fff",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <PlayArrowIcon fontSize="large" />
+        </span>
+      </button>
+    );
+  };
 
   return (
     <div
@@ -144,10 +139,10 @@ function Help() {
           <h3> Manuals on how to use stock managements</h3>
           <br />
           <ul className={helpStyles.helpUL}>
-            {HELP_API.map((item, index) => {
+            {HELP_API.map((item) => {
               return (
-                <li key={index}>
-                  {item.embededTo}
+                <li key={item.videoId}>
+                  {renderPlayer(item)}
                   <div className={helpStyles.TitleOfHelp}>
                     {item.Description}
                   </div>
