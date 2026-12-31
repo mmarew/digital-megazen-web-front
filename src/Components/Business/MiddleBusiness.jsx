@@ -1,86 +1,81 @@
 import React, { useEffect, useState } from "react";
-import Businessmodulecss from "../../CSS/Business.module.css";
-import { ConsumeableContext } from "../Body/UserContext/UserContext";
-import ModalToEditBusinessName from "../Business/ModalToEditBusinessName";
-
-import ModalToDeleteBusiness from "../Business/ModalToDeleteBusiness";
-import {
-  Button,
-  Grid,
-  LinearProgress,
-  Paper,
-  TextField,
-  Typography,
-} from "@mui/material";
-import CreateBusiness from "./CreateBusiness";
-import DeleteIcon from "@mui/icons-material/Delete";
-import EditIcon from "@mui/icons-material/Edit"; // Import css
-import { DateFormatter } from "../Body/Date/currentDate";
+import { Button, IconButton, LinearProgress, Paper } from "@mui/material";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import { useNavigate } from "react-router-dom";
 import api from "../../api/client.js";
-import ModalToRemoveEmployerBusiness from "./ModalToRemoveEmployerBusiness";
-import OpenInNewIcon from "@mui/icons-material/OpenInNew";
+import Businessmodulecss from "../../CSS/Business.module.css";
+import { ConsumeableContext } from "../Body/UserContext/UserContext";
 import SuccessOrError from "../Body/Others/SuccessOrError";
+import CreateBusiness from "./CreateBusiness";
+import ModalToEditBusinessName from "./ModalToEditBusinessName";
+import ModalToDeleteBusiness from "./ModalToDeleteBusiness";
+import ModalToRemoveEmployerBusiness from "./ModalToRemoveEmployerBusiness";
 import ErrorHandler from "../Utilities/ErrorHandler";
-import WellcomeInfo from "../Utilities/WellcomeInfo";
-function MiddleBusiness({}) {
-  let ModalData = {
-    Open: false,
-    datas: {},
-  };
+import BusinessIcon from "../ICONS/BusinessJS/businessBlack.svg";
+
+function MiddleBusiness() {
+  const modalInitial = { Open: false, datas: {} };
   const [openBusinessEditingModal, setopenBusinessEditingModal] =
-    useState(ModalData);
+    useState(modalInitial);
   const [openBusinessDeletingModal, setopenBusinessDeletingModal] =
-    useState(ModalData);
+    useState(modalInitial);
   const [RemoveEmployerBusiness, setRemoveEmployerBusiness] =
-    useState(ModalData);
+    useState(modalInitial);
 
-  let serverAddress = localStorage.getItem("targetUrl");
+  const serverAddress = localStorage.getItem("targetUrl");
+  const token = localStorage.getItem("storeToken");
+  const navigate = useNavigate();
 
-  let token = localStorage.getItem("storeToken");
-
+  const [createdBusiness, setcreatedBusiness] = useState([]);
   const [employeerBusiness, setemployeerBusiness] = useState([]);
+  const [businessListsInfo, setBusinessListsInfo] = useState(
+    <h4 className={Businessmodulecss.noBusinessMessage}>
+      Looking for your business lists ....
+    </h4>
+  );
+  const [getBusinessErrors, setgetBusinessErrors] = useState(null);
+  const [requestFailOrSuccess, setRequestFailOrSuccess] = useState({
+    Detail: "",
+    Message: "",
+  });
+  const [newBusiness, setnewBusiness] = useState({ Open: false });
 
-  const [EditedBusinessName, setEditedBusinessName] = useState(null);
-  let Navigate = useNavigate();
-  let getBusiness = async () => {
+  const { ownersName, ShowProgressBar, setShowProgressBar } =
+    ConsumeableContext();
+
+  const getBusiness = async () => {
     try {
       setShowProgressBar(true);
       setcreatedBusiness([]);
       setemployeerBusiness([]);
-      if (!token || token == "undefined") {
-        return Navigate("/login");
+      if (!token || token === "undefined") {
+        return navigate("/login");
       }
-      let results = await api.get(`${serverAddress}business/getBusiness`, {
-        headers: {
-          "x-access-token": token,
-        },
+      const results = await api.get(`${serverAddress}business/getBusiness`, {
+        headers: { "x-access-token": token },
       });
-
       setShowProgressBar(false);
 
-      if (results.data.data == "You haven't loged in before.") {
-        Navigate("/login");
+      if (results.data.data === "You haven't loged in before.") {
+        navigate("/login");
+        return;
       }
       if (
-        results.data.myBusiness?.length == 0 &&
-        results.data.employeerBusiness?.length == 0
+        results.data.myBusiness?.length === 0 &&
+        results.data.employeerBusiness?.length === 0
       ) {
         setBusinessListsInfo(
-          <h3 className={Businessmodulecss.noBusinessMessage}>
-            You havn't created business or no business is allowed to be
-            administered by you
-          </h3>
+          <h4 className={Businessmodulecss.noBusinessMessage}>
+            You haven&apos;t created a business yet. Click Add to create one.
+          </h4>
         );
         return;
       }
-      if (results.data.myBusiness == "") {
-      } else {
+      if (results.data.myBusiness) {
         setBusinessListsInfo("");
         setcreatedBusiness(results.data.myBusiness);
       }
-      if (results.data.employeerBusiness == "") {
-      } else {
+      if (results.data.employeerBusiness) {
         setBusinessListsInfo("");
         setemployeerBusiness(results.data.employeerBusiness);
       }
@@ -91,7 +86,23 @@ function MiddleBusiness({}) {
       setBusinessListsInfo("");
     }
   };
-  let openEmployeerBusiness = (
+
+  useEffect(() => {
+    getBusiness();
+  }, []);
+
+  const openThisBusiness = (businessId, businessName) => {
+    try {
+      localStorage.setItem("businessId", businessId);
+      localStorage.setItem("businessName", businessName);
+      localStorage.setItem("openedBusiness", "myBusiness");
+      navigate("/OpenBusiness");
+    } catch {
+      alert("Unable to open business");
+    }
+  };
+
+  const openEmployeerBusiness = (
     businessID,
     ownersId,
     businessName,
@@ -102,36 +113,16 @@ function MiddleBusiness({}) {
     localStorage.setItem("businessName", businessName);
     localStorage.setItem("businessOwnreId", ownersId);
     localStorage.setItem("openedBusiness", "employersBusiness");
-    Navigate("/OpenBusiness");
+    navigate("/OpenBusiness");
   };
-  let openThisBusiness = (businessId, businessName) => {
-    try {
-      localStorage.setItem("businessId", businessId);
-      localStorage.setItem("businessName", businessName);
-      localStorage.setItem("openedBusiness", "myBusiness");
-      Navigate("/OpenBusiness");
-    } catch (error) {
-      alert("unable to open business");
-    }
+
+  const handleSignOut = () => {
+    localStorage.setItem("storeToken", "");
+    navigate("/login");
   };
-  const [businessListsInfo, setBusinessListsInfo] = useState(
-    <h4>Looking for your business lists .... </h4>
-  );
-  const [getBusinessErrors, setgetBusinessErrors] = useState(null);
-  let [createdBusiness, setcreatedBusiness] = useState([]);
-  const [requestFailOrSuccess, setRequestFailOrSuccess] = useState({
-    Detail: "",
-    Message: "",
-  });
-  const [newBusiness, setnewBusiness] = useState({ Open: false });
-  const { ownersName, ShowProgressBar, setShowProgressBar } =
-    ConsumeableContext();
-  useEffect(() => {
-    getBusiness();
-  }, []);
 
   return (
-    <div>
+    <div className={Businessmodulecss.MiddelSideBusinessWrapper}>
       {requestFailOrSuccess.Message && (
         <SuccessOrError
           request={requestFailOrSuccess.Message}
@@ -139,278 +130,220 @@ function MiddleBusiness({}) {
         />
       )}
 
-      <>
-        <div className={Businessmodulecss.MiddelSideBusinessWrapper}>
-          <WellcomeInfo Message={"Welcome digital megazen"} />
-          <div className={Businessmodulecss.BusinessWrapper}>
-            <div style={{ display: "flex" }}>
-              <Button
-                variant="contained"
-                onClick={() => {
-                  setnewBusiness({ Open: true });
-                }}
-              >
-                Add
-              </Button>{" "}
-              <Button
-                onClick={() =>
-                  window.open(
-                    "https://www.youtube.com/watch?v=NWCT9229vYM",
-                    "_blank"
-                  )
-                }
-              >
-                HELP?
-              </Button>
-            </div>
-            <br />
-            {ShowProgressBar && <LinearProgress />}
-            {newBusiness.Open && (
-              <CreateBusiness
-                setRequestFailOrSuccess={setRequestFailOrSuccess}
-                getBusiness={getBusiness}
-                setnewBusiness={setnewBusiness}
-                newBusiness={newBusiness}
-              />
-            )}
-            {getBusinessErrors && (
-              <div style={{ color: "red", padding: "10px" }}>
-                {getBusinessErrors}
+      <div className={Businessmodulecss.topBar}>
+        <div>
+          <h2 className={Businessmodulecss.pageHeading}>Business</h2>
+          <p className={Businessmodulecss.greetingLine}>
+            Hello, {ownersName || "User"} -
+            <span className={Businessmodulecss.greetingSub}>
+              Here are your businesses
+            </span>
+          </p>
+        </div>
+        <Button
+          variant="contained"
+          className={Businessmodulecss.signOutBtn}
+          onClick={handleSignOut}
+        >
+          Sign out
+        </Button>
+      </div>
+
+      <div className={Businessmodulecss.BusinessWrapper}>
+        <div className={Businessmodulecss.actionBar}>
+          <Button
+            variant="contained"
+            className={Businessmodulecss.addBtn}
+            onClick={() => setnewBusiness({ Open: true })}
+          >
+            Add
+          </Button>
+          <Button
+            className={Businessmodulecss.helpBtn}
+            onClick={() =>
+              window.open(
+                "https://www.youtube.com/watch?v=NWCT9229vYM",
+                "_blank"
+              )
+            }
+          >
+            Help?
+          </Button>
+        </div>
+
+        {ShowProgressBar && <LinearProgress />}
+
+        {newBusiness.Open && (
+          <CreateBusiness
+            setRequestFailOrSuccess={setRequestFailOrSuccess}
+            getBusiness={getBusiness}
+            setnewBusiness={setnewBusiness}
+            newBusiness={newBusiness}
+          />
+        )}
+
+        {getBusinessErrors && (
+          <div className={Businessmodulecss.errorBox}>{getBusinessErrors}</div>
+        )}
+
+        {businessListsInfo}
+
+        <div className={Businessmodulecss.cardsGrid}>
+          {createdBusiness?.map((datas) => (
+            <Paper
+              elevation={0}
+              key={datas.BusinessID}
+              className={Businessmodulecss.businessCard}
+            >
+              <div className={Businessmodulecss.cardHeader}>
+                <img
+                  src={BusinessIcon}
+                  alt={datas.BusinessName}
+                  className={Businessmodulecss.cardIcon}
+                />
+                <h4 className={Businessmodulecss.cardTitle}>
+                  {datas.BusinessName}
+                </h4>
               </div>
-            )}
-            <div>
-              {businessListsInfo}
-              <Grid spacing={1} container>
-                {createdBusiness?.map((datas) => {
-                  return (
-                    <Grid
-                      sx={{ maxWidth: "350px" }}
-                      item
-                      key={datas.BusinessID}
+
+              <div className={Businessmodulecss.businessButton}>
+                <Button
+                  variant="contained"
+                  size="small"
+                  className={Businessmodulecss.openBtn}
+                  onClick={() =>
+                    openThisBusiness(datas.BusinessID, datas.BusinessName)
+                  }
+                >
+                  Open
+                </Button>
+                <Button
+                  variant="outlined"
+                  size="small"
+                  className={Businessmodulecss.editBtn}
+                  onClick={() =>
+                    setopenBusinessEditingModal({ Open: true, datas })
+                  }
+                >
+                  Edit
+                </Button>
+                <IconButton
+                  size="small"
+                  aria-label="Delete business"
+                  className={Businessmodulecss.deleteIconBtn}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    setopenBusinessDeletingModal((prev) => ({
+                      ...prev,
+                      Open: true,
+                      datas: {
+                        businessId: datas.BusinessID,
+                        businessName: datas.BusinessName,
+                        getBusiness,
+                        setBusinessListsInfo,
+                      },
+                    }));
+                  }}
+                >
+                  <DeleteOutlineIcon fontSize="small" />
+                </IconButton>
+              </div>
+            </Paper>
+          ))}
+        </div>
+
+        {employeerBusiness?.length > 0 && (
+          <div className={Businessmodulecss.othersSection}>
+            <h3 className={Businessmodulecss.othersHeading}>Others Business</h3>
+            <div className={Businessmodulecss.cardsGrid}>
+              {employeerBusiness.map((items) => (
+                <Paper
+                  elevation={0}
+                  key={`EmployyersBusiness_${items.employeeId}`}
+                  className={Businessmodulecss.businessCard}
+                >
+                  <div className={Businessmodulecss.cardHeader}>
+                    <img
+                      src={BusinessIcon}
+                      alt={items.BusinessName}
+                      className={Businessmodulecss.cardIcon}
+                    />
+                    <h4 className={Businessmodulecss.cardTitle}>
+                      {items.BusinessName}
+                    </h4>
+                  </div>
+
+                  <div className={Businessmodulecss.businessButton}>
+                    <Button
+                      variant="contained"
+                      size="small"
+                      className={Businessmodulecss.openBtn}
+                      onClick={() =>
+                        openEmployeerBusiness(
+                          items.BusinessID,
+                          items.ownerId,
+                          items.BusinessName,
+                          items.employeeRole
+                        )
+                      }
                     >
-                      <Paper sx={{ p: 2 }}>
-                        <h4>{datas.BusinessName}</h4>
-                        <div
-                          className={Businessmodulecss.descriptionOfBusiness}
-                        >
-                          Created on {DateFormatter(datas.createdDate)}
-                        </div>
-                        <div
-                          className={Businessmodulecss.descriptionOfBusiness}
-                        >
-                          Created by {datas.employeeName}
-                        </div>
-                        <div className={Businessmodulecss.businessButton}>
-                          <Button
-                            onClick={() =>
-                              openThisBusiness(
-                                datas.BusinessID,
-                                datas.BusinessName
-                              )
-                            }
-                            variant="outlined"
-                            size="small"
-                            startIcon={<OpenInNewIcon />}
-                          >
-                            OPEN
-                          </Button>
-                          <Button
-                            size="small"
-                            sx={{
-                              margin: "0 5px",
-                            }}
-                            onClick={() =>
-                              setopenBusinessEditingModal({
-                                Open: true,
-                                datas,
-                              })
-                            }
-                            variant="outlined"
-                            startIcon={<EditIcon />}
-                          >
-                            Edit
-                          </Button>
-
-                          <Button
-                            variant="outlined"
-                            startIcon={<DeleteIcon />}
-                            color="error"
-                            size="small"
-                            id=""
-                            onClick={(event) => {
-                              event.preventDefault();
-
-                              setopenBusinessDeletingModal(() => {
-                                return {
-                                  ...openBusinessDeletingModal,
-                                  Open: true,
-                                  datas: {
-                                    businessId: datas.BusinessID,
-                                    businessName: datas.BusinessName,
-                                    getBusiness,
-                                    setBusinessListsInfo,
-                                  },
-                                };
-                              });
-                            }}
-                          >
-                            Delete
-                          </Button>
-                        </div>
-                        <div
-                          id={"businessWrapper_" + datas.BusinessID}
-                          className={Businessmodulecss.updateWrapper}
-                        >
-                          <form
-                            onSubmit={(e) => {
-                              e.preventDefault();
-                              if (
-                                EditedBusinessName == datas.BusinessName ||
-                                !EditedBusinessName
-                              ) {
-                                alert("No Change On Business Name ");
-                                return;
-                              }
-                            }}
-                          >
-                            <TextField
-                              onChange={(e) => {
-                                let pattern = /[^a-zA-Z0-9_]/;
-                                if (pattern.test(e.target.value)) {
-                                  return;
-                                } else {
-                                  setEditedBusinessName(e.target.value);
-                                }
-                              }}
-                              id={"businessName_" + datas.BusinessID}
-                              placeholder="Business name"
-                              type="text"
-                            />
-                            <div
-                              className={Businessmodulecss.updateCancelWrapper}
-                              id={"updateCancelWrapper_" + datas.BusinessID}
-                            >
-                              <Button
-                                size="small"
-                                type="submit"
-                                variant="contained"
-                              >
-                                Update
-                              </Button>
-                              <Button variant="contained" color="warning">
-                                Cancel
-                              </Button>
-                            </div>
-                          </form>
-                        </div>
-                      </Paper>
-                    </Grid>
-                  );
-                })}
-                {}
-              </Grid>
-              {/* employeers business */}
-              {employeerBusiness?.length > 0 && (
-                <>
-                  <br />
-                  <br />
-                  <Typography variant="h6">Others Business</Typography>
-                  <Grid container>
-                    {employeerBusiness?.map((items) => {
-                      return (
-                        <Paper
-                          style={{ maxWidth: "270px" }}
-                          key={"EmployyersBusiness_" + items.employeeId}
-                          className={Businessmodulecss.Business}
-                        >
-                          <h4>{items.BusinessName}</h4>
-                          <div
-                            className={Businessmodulecss.descriptionOfBusiness}
-                          >
-                            {" "}
-                            Created on {DateFormatter(items.createdDate)}
-                          </div>
-                          <div
-                            className={Businessmodulecss.descriptionOfBusiness}
-                          >
-                            Created by {items.employeeName}
-                          </div>
-                          <div className={Businessmodulecss.businessButton}>
-                            <Button
-                              variant="outlined"
-                              size="small"
-                              onClick={() => {
-                                openEmployeerBusiness(
-                                  items.BusinessID,
-                                  items.ownerId,
-                                  items.BusinessName,
-                                  items.employeeRole
-                                );
-                              }}
-                              className=""
-                            >
-                              OPEN
-                            </Button>
-                            <Button
-                              disabled
-                              sx={{}}
-                              variant="outlined"
-                              startIcon={<EditIcon />}
-                            >
-                              Edit
-                            </Button>
-                            <Button
-                              onClick={() => {
-                                setRemoveEmployerBusiness({
-                                  Open: true,
-                                  getBusiness,
-                                  items,
-                                });
-                              }}
-                              // open.targetdBusiness.getBusiness
-                              size="small"
-                              variant="outlined"
-                              startIcon={<DeleteIcon />}
-                              color="error"
-                            >
-                              Remove
-                            </Button>
-                          </div>
-                        </Paper>
-                      );
-                    })}
-                  </Grid>{" "}
-                </>
-              )}
+                      Open
+                    </Button>
+                    <Button
+                      disabled
+                      size="small"
+                      variant="outlined"
+                      className={Businessmodulecss.editBtn}
+                    >
+                      Edit
+                    </Button>
+                    <IconButton
+                      size="small"
+                      aria-label="Remove employer business"
+                      className={Businessmodulecss.deleteIconBtn}
+                      onClick={() =>
+                        setRemoveEmployerBusiness({
+                          Open: true,
+                          getBusiness,
+                          items,
+                        })
+                      }
+                    >
+                      <DeleteOutlineIcon fontSize="small" />
+                    </IconButton>
+                  </div>
+                </Paper>
+              ))}
             </div>
           </div>
-        </div>
-        {openBusinessDeletingModal.Open && (
-          <ModalToDeleteBusiness
-            Data={{
-              setRequestFailOrSuccess,
-              getBusiness,
-              openBusinessDeletingModal,
-              setopenBusinessDeletingModal,
-            }}
-          />
         )}
-        {openBusinessEditingModal.Open && (
-          <ModalToEditBusinessName
-            getBusiness={getBusiness}
-            setopenBusinessEditingModal={setopenBusinessEditingModal}
-            openBusinessEditingModal={openBusinessEditingModal}
-          />
-        )}
-        {RemoveEmployerBusiness?.Open && (
-          <ModalToRemoveEmployerBusiness
-            data={{
-              RemoveEmployerBusiness,
-              setRemoveEmployerBusiness,
-            }}
-          />
-        )}
-      </>
+      </div>
+
+      {openBusinessDeletingModal.Open && (
+        <ModalToDeleteBusiness
+          Data={{
+            setRequestFailOrSuccess,
+            getBusiness,
+            openBusinessDeletingModal,
+            setopenBusinessDeletingModal,
+          }}
+        />
+      )}
+      {openBusinessEditingModal.Open && (
+        <ModalToEditBusinessName
+          getBusiness={getBusiness}
+          setopenBusinessEditingModal={setopenBusinessEditingModal}
+          openBusinessEditingModal={openBusinessEditingModal}
+        />
+      )}
+      {RemoveEmployerBusiness?.Open && (
+        <ModalToRemoveEmployerBusiness
+          data={{
+            RemoveEmployerBusiness,
+            setRemoveEmployerBusiness,
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -1,73 +1,85 @@
 .LeftSideWrapper {
   width: 100%;
-  text-align: center;
-  height: 100vh;
-}
-.imgLeft:hover,
-.imgLeftBusiness:hover,
-.LeftSideWrapper ul li:hover {
-  background-color: rgb(4, 122, 4);
-  color: white;
-}
-.activeClass {
-  background-color: rgb(25, 118, 210);
-  color: white;
-}
-/* .activeClass div img {
-  filter: invert(1) brightness(600%);
-  color: white;
-} */
-.LeftSideWrapper ul li:hover div img {
-  filter: invert(1) brightness(600%);
-  color: white;
-}
-.LeftSideWrapper ul {
-  padding: 0 3vw;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
+  justify-content: space-between;
+  padding: 24px 16px 20px;
+  box-sizing: border-box;
+  background-color: #ffffff;
+  border-right: 1px solid #f1f5f9;
 }
 
-.LeftSideWrapper ul li {
-  margin: 5px;
-  padding: 10px 0;
+.topGroup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.masetawoshaIcon {
+  width: 108px;
+  margin-bottom: 28px;
+}
+
+.navList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.navItem {
+  padding: 11px 22px;
+  border-radius: 6px;
   cursor: pointer;
   display: flex;
-  justify-content: flex-start;
-}
-.LeftSideWrapper ul li div {
-  display: flex;
-  justify-content: center;
   align-items: center;
-  font-family: "Manrope";
-  font-style: normal;
-  font-weight: 500;
-  line-height: normal;
-  padding-left: 15%;
-}
-.LeftSideWrapper ul li div span {
-  /* text-align: center; */
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-top: 13px;
+  color: #334155;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.imgLeftBusiness {
-  width: 20px;
-  margin-right: 10px;
+.navItem:hover {
+  background-color: #f1f5ff;
+  color: #3b6fd8;
 }
+
+.activeClass {
+  background-color: #5e92ff;
+  color: #ffffff;
+}
+
+.activeClass:hover {
+  background-color: #4f84f7;
+  color: #ffffff;
+}
+
+.navItemInner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: "Plus Jakarta Sans", "Manrope", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.imgLeftBusiness,
 .imgLeft {
-  width: 30px;
-  margin-right: 10px;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
 }
-.LeftSideWrapper ul {
-  list-style: none;
-  padding: 0px;
-  width: 80%;
-  margin: auto;
-  margin-top: 0px;
+
+.activeClass .imgLeftBusiness,
+.activeClass .imgLeft {
+  filter: brightness(0) invert(1);
 }
-.masetawoshaIcon {
-  width: 15vw;
+
+.sidebarFooter {
+  font-size: 11px;
+  color: #94a3b8;
+  text-align: center;
+  padding-top: 16px;
 }

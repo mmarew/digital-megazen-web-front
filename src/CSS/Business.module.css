@@ -1,108 +1,205 @@
-.createdBusinessWrapper {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-around;
-}
 .MainBusinessWrapper {
   display: flex;
-  justify-content: center;
+  min-height: 100vh;
+  background-color: #ffffff;
 }
+
 .LeftSideBusinessWrapper {
   display: none;
 }
-.createBusiness {
-  max-width: fit-content;
-  margin-left: 15px !important;
-}
-.Business {
-  margin-top: 10px;
-  padding: 10px 20px;
-  margin: 10px 5px;
-  background-color: white;
-  border-radius: 10px;
-}
-.welcomeMessage {
-  text-align: center;
-}
-.BusinessWrapper {
-  padding: 10px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+
+.MiddelSideBusinessWrapper {
+  flex: 1;
+  padding: 28px 20px 48px;
+  background-color: #ffffff;
 }
 
-.businessName {
-  padding: 10px;
+.topBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 24px;
 }
+
+.pageHeading {
+  font-size: 20px;
+  font-weight: 600;
+  color: #1e293b;
+  margin: 0 0 4px;
+}
+
+.greetingLine {
+  font-size: 13px;
+  margin: 0;
+  color: #334155;
+}
+
+.greetingSub {
+  color: #94a3b8;
+  margin-left: 6px;
+}
+
+.signOutBtn {
+  background-color: #5e92ff !important;
+  color: #ffffff !important;
+  border-radius: 6px !important;
+  text-transform: none !important;
+  font-weight: 500 !important;
+  font-size: 13px !important;
+  padding: 7px 22px !important;
+  box-shadow: none !important;
+}
+
+.signOutBtn:hover {
+  background-color: #4b82f6 !important;
+}
+
+.BusinessWrapper {
+  display: flex;
+  flex-direction: column;
+}
+
+.actionBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.addBtn {
+  background-color: #5e92ff !important;
+  color: #ffffff !important;
+  border-radius: 6px !important;
+  text-transform: none !important;
+  font-weight: 500 !important;
+  font-size: 13px !important;
+  padding: 6px 28px !important;
+  box-shadow: none !important;
+}
+
+.addBtn:hover {
+  background-color: #4b82f6 !important;
+}
+
+.helpBtn {
+  color: #5e92ff !important;
+  text-transform: none !important;
+  font-size: 13px !important;
+}
+
+.errorBox {
+  color: #dc2626;
+  padding: 10px 0;
+  font-size: 14px;
+}
+
+.cardsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 340px));
+  gap: 24px;
+}
+
+.businessCard {
+  background-color: #ffffff !important;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06) !important;
+  border: 1px solid #f1f5f9 !important;
+  padding: 20px 22px !important;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.cardIcon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.cardTitle {
+  font-size: 15px;
+  font-weight: 500;
+  color: #334155;
+  margin: 0;
+}
+
 .businessButton {
   display: flex;
-  text-align: center;
-  justify-content: center;
+  align-items: center;
+  gap: 10px;
 }
-.businessButton button {
-  border: none;
-  margin: 0 5px;
+
+.openBtn {
+  background-color: #5e92ff !important;
+  color: #ffffff !important;
+  border-radius: 6px !important;
+  text-transform: none !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  padding: 5px 24px !important;
+  box-shadow: none !important;
 }
+
+.openBtn:hover {
+  background-color: #4b82f6 !important;
+}
+
+.editBtn {
+  background-color: #ffffff !important;
+  color: #334155 !important;
+  border: 1px solid #b8d0ff !important;
+  border-radius: 6px !important;
+  text-transform: none !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  padding: 4px 24px !important;
+}
+
+.editBtn:hover {
+  background-color: #f4f8ff !important;
+  border-color: #5e92ff !important;
+}
+
+.deleteIconBtn {
+  margin-left: auto !important;
+  color: #ef4444 !important;
+}
+
+.othersSection {
+  margin-top: 36px;
+}
+
+.othersHeading {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1e293b;
+  margin: 0 0 16px;
+}
+
+.noBusinessMessage {
+  padding: 20px 0;
+  color: #64748b;
+  font-weight: 500;
+}
+
 .updateWrapper {
   display: none;
-  flex-direction: column;
-  margin-top: 20px;
-}
-.updateWrapper div {
-  text-align: center;
-  margin-top: 20px;
-}
-.updateWrapper input {
-  max-width: 300px;
-  padding: 7px;
-}
-.updateWrapper div button {
-  margin: 0 5px;
-}
-.LinearProgress {
-  display: block;
 }
 
 @media screen and (min-width: 768px) {
-  .noBusinessMessage {
-    padding: 20px;
-  }
-  .welcomeMessage {
-    text-align: left;
-    margin-left: 20px;
-  }
-  .createdBusinessWrapper {
-    justify-content: flex-start;
-  }
   .LeftSideBusinessWrapper {
-    width: 20vw;
-    min-width: 250px;
-    background-color: white;
+    width: 220px;
+    min-width: 220px;
     display: flex;
-    height: 100vh;
     flex-direction: column;
-    align-items: center;
-  }
-  .LeftSideBusinessWrapper li:nth-child(1) {
-    color: #fff;
-    background-color: #6998ff;
-    font-family: "Manrope";
-    font-style: normal;
-    font-weight: 500;
-    line-height: normal;
-  }
-  .LeftSideBusinessWrapper li:nth-child(1) div img {
-    filter: invert(100%) brightness(600%);
-  }
-  .MainBusinessWrapper {
-    justify-content: flex-start;
   }
 
-  .RightSideBusinessWrapper {
-    width: 0vw;
+  .MiddelSideBusinessWrapper {
+    padding: 36px 48px 48px;
   }
-}
-.descriptionOfBusiness {
-  font-size: 16px;
-  /* font-style: italic; */
 }

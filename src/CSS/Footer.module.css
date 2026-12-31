@@ -1,0 +1,30 @@
+.footer {
+  background-color: #f8fafc;
+  border-top: 1px solid #f1f5f9;
+  padding: 24px 16px;
+  text-align: center;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.container {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.links {
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.link {
+  text-decoration: none;
+  color: #5e92ff;
+  font-weight: 500;
+}
+
+.copy {
+  margin: 4px 0;
+}

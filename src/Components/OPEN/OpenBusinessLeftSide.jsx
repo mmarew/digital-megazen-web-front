@@ -8,6 +8,9 @@ import { Link } from "react-router-dom";
 import itemsIcon from "../ICONS/BusinessJS/iconItems.svg";
 import iconLogout from "../ICONS/Login/logout-svgrepo-com.svg";
 import iconEmployee from "../ICONS/BusinessJS/iconEmployee.svg";
+import ReceiptLongIcon from "@mui/icons-material/ReceiptLong";
+import DescriptionIcon from "@mui/icons-material/Description";
+import SettingsIcon from "@mui/icons-material/Settings";
 import MASETAWOSHAICONICON from "../ICONS/BusinessJS/MASETAWOSHAICON.svg";
 import { useLocation } from "react-router-dom";
 import { ConsumeableContext } from "../Body/UserContext/UserContext";
@@ -165,6 +168,53 @@ function OpenBusinessLeftSide() {
               className={OpenBusinessLeftCss.nonTransaction}
             />
             <span name="Employee">Employee</span>
+          </Link>
+        )}
+        {(openedBusiness == "myBusiness" ||
+          employeeRole?.includes("Sales")) && (
+          <Link
+            to="eirms/checkout"
+            id="EirmsCheckout"
+            className={
+              `${OpenBusinessLeftCss.openBusinessTabLeft} ` +
+              `  ${
+                currentURL.startsWith("/OpenBusiness/eirms/checkout") &&
+                OpenBusinessLeftCss.activeClass
+              }`
+            }
+          >
+            <ReceiptLongIcon className={OpenBusinessLeftCss.eirmsNavIcon} />
+            <span>E-Invoice POS</span>
+          </Link>
+        )}
+        <Link
+          to="eirms/invoices"
+          id="EirmsInvoices"
+          className={
+            `${OpenBusinessLeftCss.openBusinessTabLeft} ` +
+            `  ${
+              currentURL.startsWith("/OpenBusiness/eirms/invoices") &&
+              OpenBusinessLeftCss.activeClass
+            }`
+          }
+        >
+          <DescriptionIcon className={OpenBusinessLeftCss.eirmsNavIcon} />
+          <span>MOR Invoices</span>
+        </Link>
+        {openedBusiness == "myBusiness" && (
+          <Link
+            to="eirms/settings"
+            id="EirmsSettings"
+            className={
+              `${OpenBusinessLeftCss.openBusinessTabLeft} ` +
+              `  ${
+                currentURL.startsWith("/OpenBusiness/eirms/settings") &&
+                OpenBusinessLeftCss.activeClass
+              }`
+            }
+          >
+            <SettingsIcon className={OpenBusinessLeftCss.eirmsNavIcon} />
+            <span>MOR Settings</span>
           </Link>
         )}
         <Link

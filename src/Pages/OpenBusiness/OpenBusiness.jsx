@@ -296,6 +296,35 @@ function OpenBusiness() {
                       </HoverableLink>
                     </MenuItem>
                   )}
+                  {(openedBusiness == "myBusiness" ||
+                    employeeRole?.includes("Sales")) && (
+                    <MenuItem
+                      onClick={() => {
+                        Navigate("eirms/checkout");
+                        handleMenuClose();
+                      }}
+                    >
+                      <span className={openBusinessCss.Title}>E-Invoice POS</span>
+                    </MenuItem>
+                  )}
+                  <MenuItem
+                    onClick={() => {
+                      Navigate("eirms/invoices");
+                      handleMenuClose();
+                    }}
+                  >
+                    <span className={openBusinessCss.Title}>MOR Invoices</span>
+                  </MenuItem>
+                  {openedBusiness == "myBusiness" && (
+                    <MenuItem
+                      onClick={() => {
+                        Navigate("eirms/settings");
+                        handleMenuClose();
+                      }}
+                    >
+                      <span className={openBusinessCss.Title}>MOR Settings</span>
+                    </MenuItem>
+                  )}
                 </Menu>
               </span>
             </div>

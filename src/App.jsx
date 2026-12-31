@@ -16,6 +16,9 @@ import ForgetPassword from "./Pages/ForgetPassword";
 import OpenBusinessHome from "./Pages/OpenBusinessHome";
 import Business from "./Pages/Business";
 import OpenBusiness from "./Pages/OpenBusiness/OpenBusiness";
+import EirmsCheckout from "./Pages/OpenBusiness/Eirms/EirmsCheckout";
+import EirmsInvoices from "./Pages/OpenBusiness/Eirms/EirmsInvoices";
+import EirmsSettings from "./Pages/OpenBusiness/Eirms/EirmsSettings";
 import RegisterEmployersProducts from "./Pages/RegisterEmployersProducts";
 import OpenEmployeersBusiness from "./Pages/OpenEmployeersBusiness";
 import HowToRegisterAndLogin from "./Components/Afterlogin/Help/HowToRegisterAndLogin";
@@ -121,6 +124,9 @@ function App() {
             <Route path="" element={<OpenBusinessHome />} />
             <Route path="Items" element={<Items />} />
             <Route path="Employee" element={<Employee />} />
+            <Route path="eirms/checkout" element={<EirmsCheckout />} />
+            <Route path="eirms/invoices" element={<EirmsInvoices />} />
+            <Route path="eirms/settings" element={<EirmsSettings />} />
             <Route path="transaction" element={<TransactionManager />}>
               <Route
                 index

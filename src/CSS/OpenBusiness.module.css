@@ -105,17 +105,20 @@ table {
 
 .MainWrapper {
   display: flex;
+  min-height: 100vh;
+  background-color: #ffffff;
 }
 .leftSideDiv {
-  background-color: white;
-  width: 20vw;
-  min-width: fit-content;
-  margin-right: 1vw;
+  background-color: #ffffff;
+  width: 220px;
+  min-width: 220px;
+  border-right: 1px solid #f1f5f9;
 }
 .middeleSideDiv {
-  width: 100%;
-  overflow: hidden;
-  margin-left: 10px;
+  flex: 1;
+  overflow-x: hidden;
+  padding: 20px 28px 40px;
+  background-color: #ffffff;
 }
 
 @media screen and (min-width: 768px) {
