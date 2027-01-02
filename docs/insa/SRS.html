@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MegaZen: Software Requirements Specification</title>
+    <style>
+      @page { size: A4; margin: 20mm 16mm 18mm 16mm; }
+      :root { --ink:#14181d; --muted:#5a6472; --line:#c9d1da; --soft:#f2f4f7; --accent:#1f4e79; --warn:#8a5a00; --warn-bg:#fdf6e6; --ok:#1c6b45; --ok-bg:#eef7f2; }
+      * { box-sizing: border-box; }
+      html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 10.2pt; line-height: 1.5; color: var(--ink); margin: 0; padding-left: 6mm; padding-right: 6mm; }
+      h1,h2,h3 { color: var(--accent); page-break-after: avoid; break-after: avoid; }
+      h1 { font-size: 17pt; margin: 0 0 4mm; }
+      h2 { font-size: 13pt; margin: 0 0 3mm; padding-bottom: 1.4mm; border-bottom: 1pt solid var(--accent); }
+      h3 { font-size: 10.8pt; margin: 5mm 0 2mm; }
+      p { margin: 0 0 2.6mm; text-align: justify; }
+      a { color: var(--accent); text-decoration: none; }
+      code,.mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 8.6pt; background: var(--soft); padding: 0.3mm 0.9mm; border-radius: 1mm; }
+      section { page-break-before: always; break-before: page; }
+      section.cover { page-break-before: auto; break-before: auto; }
+      .cover-rule { height: 3.5mm; background: var(--accent); margin-bottom: 14mm; }
+      .cover-title { font-size: 25pt; line-height: 1.15; color: var(--ink); margin: 0 0 4mm; font-weight: 700; }
+      .cover-sub { font-size: 12.5pt; color: var(--muted); margin-bottom: 16mm; }
+      .meta { width: 100%; border-collapse: collapse; margin-bottom: 8mm; }
+      .meta td { padding: 2.4mm 2mm; border-bottom: 0.4pt solid var(--line); vertical-align: top; font-size: 9.6pt; }
+      .meta td:first-child { width: 38mm; color: var(--muted); font-weight: 600; }
+      table.grid { width: 100%; border-collapse: collapse; margin: 0 0 4mm; font-size: 8.9pt; }
+      table.grid th { background: var(--accent); color: #fff; text-align: left; padding: 1.8mm 2mm; font-weight: 600; border: 0.4pt solid var(--accent); }
+      table.grid td { border: 0.4pt solid var(--line); padding: 1.8mm 2mm; vertical-align: top; }
+      table.grid tr:nth-child(even) td { background: var(--soft); }
+      thead { display: table-header-group; }
+      tr { page-break-inside: avoid; break-inside: avoid; }
+      .box { border: 0.5pt solid var(--line); border-left: 2.2pt solid var(--accent); background: var(--soft); padding: 3mm 3.5mm; margin: 0 0 4mm; page-break-inside: avoid; }
+      .box.warn { border-left-color: var(--warn); background: var(--warn-bg); }
+      .box.ok { border-left-color: var(--ok); background: var(--ok-bg); }
+      .box p:last-child { margin-bottom: 0; }
+      .box .t { font-weight: 700; display: block; margin-bottom: 1.4mm; }
+      .tag { display: inline-block; font-size: 7.4pt; font-weight: 700; padding: 0.3mm 1.4mm; border-radius: 1mm; text-transform: uppercase; letter-spacing: 0.2pt; }
+      .tag.done { background: var(--ok); color: #fff; }
+      .tag.open { background: var(--warn); color: #fff; }
+      .tag.na { background: var(--muted); color: #fff; }
+      ul,ol { margin: 0 0 3mm; padding-left: 5.5mm; }
+      li { margin-bottom: 1.2mm; }
+      .toc td { padding: 1.5mm 2mm; border-bottom: 0.4pt dotted var(--line); font-size: 9.4pt; }
+      .toc td:first-child { width: 12mm; color: var(--muted); }
+      .fill { color: var(--warn); font-weight: 600; }
+      pre { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 8.4pt; background: var(--soft); border: 0.4pt solid var(--line); border-left: 2.2pt solid var(--accent); padding: 2.4mm 3mm; margin: 0 0 3.5mm; white-space: pre-wrap; page-break-inside: avoid; }
+      .pagebreak { page-break-before: always; break-before: page; }
+      figure { margin: 0 0 5mm; page-break-inside: avoid; break-inside: avoid; }
+      figure img { width: 100%; border: 0.4pt solid var(--line); background: #fff; display: block; }
+      figcaption { font-size: 8.4pt; color: var(--muted); margin-top: 1.6mm; text-align: center; }
+    </style>
+  </head>
+  <body>
+    <section class="cover">
+      <div class="cover-rule"></div>
+      <div class="cover-title">Software Requirements<br />Specification</div>
+      <div class="cover-sub">MegaZen: business and stock management web console, version 1.0.0</div>
+      <table class="meta">
+        <tr><td>Document</td><td><strong>SRS-1.0.0</strong>: Software Requirements Specification</td></tr>
+        <tr><td>Application</td><td>MegaZen is a web application that lets a user manage one or more businesses, their products and expense items, sales and purchase transactions, bank deposits, credit and debt, employees and reports. Product version 1.0.0.</td></tr>
+        <tr><td>Production host</td><td><code>storedev.dynamicsroute.tech</code> (development). Production host is configured per deployment.</td></tr>
+        <tr><td>Backend API</td><td>The MegaZen Node backend (<code>digital-megazen-node-back</code>), Express + MySQL. Local development: <code>http://localhost:3000</code>.</td></tr>
+        <tr><td>Version specified</td><td>1.0.0</td></tr>
+        <tr><td>Scope</td><td>This web console only. The backend, the database and any mobile clients are separate systems; their interfaces to this console are specified in section 5 and section 7.</td></tr>
+        <tr><td>Related documents</td><td>Software Design Description (SDD), Technical Design / Low-Level Design (TDD/LLD), End User Guide, Security Documentation.</td></tr>
+        <tr><td>Submitting entity</td><td>MegaZen</td></tr>
+        <tr><td>Contact person</td><td>Marew Masresha, General Manager (<code>mmarew@gmail.com</code>, <code>0983222221</code>)</td></tr>
+        <tr><td>Asset / registration code</td><td><code>ASSET-MGZ-001</code></td></tr>
+        <tr><td>Date of submission</td><td>30 December 2026</td></tr>
+      </table>
+      <div class="box warn">
+        <span class="t">Status of this document</span>
+        <p>This specification describes the console as implemented in the submitted release. Every requirement below is present in the shipped web application. Where a capability is deliberately missing, or waits on a backend service that does not exist yet, we say so directly.</p>
+      </div>
+    </section>
+
+    <section>
+      <h1>Contents</h1>
+      <table class="toc">
+        <tr><td>1</td><td>Introduction</td></tr>
+        <tr><td>2</td><td>Overall description</td></tr>
+        <tr><td>3</td><td>Functional requirements</td></tr>
+        <tr><td>4</td><td>Non-functional requirements</td></tr>
+        <tr><td>5</td><td>External interface requirements</td></tr>
+        <tr><td>6</td><td>Analysis models</td></tr>
+        <tr><td>7</td><td>Data requirements</td></tr>
+        <tr><td>8</td><td>Business rules</td></tr>
+        <tr><td>9</td><td>Requirements traceability</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h1>1. Introduction</h1>
+      <h3>1.1 Purpose</h3>
+      <p>This document covers the requirements of MegaZen 1.0.0, the single-page web console that a business owner or employee uses to manage stock, sales, purchases, expenses, credit, debt, employees and reports. It is part of the submission package for the Information Security Authority's website review.</p>
+      <h3>1.2 Scope</h3>
+      <p>MegaZen handles the full commercial lifecycle of a small or medium business: registering users and businesses, opening a business, registering products and expense items, recording sales and purchase transactions, managing bank deposits, tracking credit and debt, managing employees, and viewing reports, balances and stock levels. Out of scope: the MegaZen backend, the database, and any mobile clients.</p>
+      <h3>1.3 Definitions and acronyms</h3>
+      <table class="grid">
+        <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td>Business</td><td>A shop or company record owned by a user. A user can own and open several businesses.</td></tr>
+          <tr><td>Open business</td><td>The business currently being managed in the console. It is selected from the URL.</td></tr>
+          <tr><td>Product</td><td>A stock item with a name, quantity and unit price.</td></tr>
+          <tr><td>Expense item</td><td>A non-stock item or service cost tracked as an expense.</td></tr>
+          <tr><td>Transaction</td><td>A sales, purchase, expense or bank deposit record.</td></tr>
+          <tr><td>Credit</td><td>Money owed to the business by a customer.</td></tr>
+          <tr><td>Debt</td><td>Money the business owes to a supplier or other party.</td></tr>
+          <tr><td>Employee</td><td>A user attached to a business with a role and permissions.</td></tr>
+          <tr><td>OTP</td><td>One-time password sent by SMS, used for password reset.</td></tr>
+          <tr><td>JWT</td><td>JSON Web Token returned at login and stored in the browser.</td></tr>
+        </tbody>
+      </table>
+      <h3>1.4 References</h3>
+      <ul>
+        <li>INSA Secure Website Management Standard, 2014 E.C.</li>
+        <li>MegaZen backend API (Express routes in <code>Routes/</code>).</li>
+        <li>Frontend source: <code>src/App.jsx</code> (routes), <code>src/api/client.js</code> (HTTP client).</li>
+      </ul>
+      <h3>1.5 Overview</h3>
+      <p>Section 2 sets out product context, user classes, operating environment, constraints, assumptions and stakeholders. Section 3 holds all functional requirements. Section 4 covers quality attributes. Section 5 covers interfaces. Section 6 gives analysis models. Section 7 inventories data. Section 8 defines business rules. Section 9 maps requirements to review sections.</p>
+    </section>
+
+    <section>
+      <h1>2. Overall description</h1>
+      <h3>2.1 Product perspective</h3>
+      <p>MegaZen is a standalone single-page web application. It talks to one backend over HTTPS. The backend is the system of record for users, businesses, products, transactions, credit, debt and employees.</p>
+      <h3>2.2 User classes</h3>
+      <table class="grid">
+        <thead><tr><th>User</th><th>Relationship</th><th>Use</th></tr></thead>
+        <tbody>
+          <tr><td>Owner</td><td>Registered user who owns one or more businesses</td><td>Full access to their businesses</td></tr>
+          <tr><td>Employee</td><td>User attached to a business with a role</td><td>Access limited by role permissions</td></tr>
+          <tr><td>Administrator</td><td>Platform operator</td><td>Manages users and businesses</td></tr>
+        </tbody>
+      </table>
+      <h3>2.3 Operating environment</h3>
+      <table class="grid">
+        <thead><tr><th>Item</th><th>Requirement</th></tr></thead>
+        <tbody>
+          <tr><td>Runtime</td><td>Current desktop and mobile browsers with JavaScript enabled</td></tr>
+          <tr><td>Stack</td><td>React 18 single-page application built with Vite; react-router-dom 6; Material-UI; axios</td></tr>
+          <tr><td>Connectivity</td><td>Internet over HTTPS. The REST channel keeps working when the network is slow</td></tr>
+          <tr><td>Display</td><td>Responsive from compact mobile widths to desktop</td></tr>
+          <tr><td>Backend</td><td>REST at the configured backend URL (local <code>http://localhost:3000</code>)</td></tr>
+        </tbody>
+      </table>
+      <h3>2.4 Design and implementation constraints</h3>
+      <table class="grid">
+        <thead><tr><th>ID</th><th>Constraint</th></tr></thead>
+        <tbody>
+          <tr><td>C-01</td><td>The server enforces all authorization. The frontend route checks only bound navigation; they are not the security boundary.</td></tr>
+          <tr><td>C-02</td><td>No shared API secret may sit in the bundle. The only credential is the per-user session created at login.</td></tr>
+          <tr><td>C-03</td><td>User-facing text is kept simple and clear.</td></tr>
+        </tbody>
+      </table>
+      <h3>2.5 Assumptions and dependencies</h3>
+      <ul>
+        <li>The backend is up and is the sole authority for users, businesses, products, transactions, credit, debt and employees.</li>
+        <li>The user has a phone number and password for login.</li>
+        <li>The backend sends an OTP by SMS for password reset.</li>
+      </ul>
+      <h3>2.6 Stakeholders</h3>
+      <table class="grid">
+        <thead><tr><th>Actor</th><th>Interest</th><th>Interface</th></tr></thead>
+        <tbody>
+          <tr><td>Business owner</td><td>Manage stock, sales, money and staff</td><td>This console</td></tr>
+          <tr><td>Employee</td><td>Do assigned tasks</td><td>This console</td></tr>
+          <tr><td>MegaZen backend</td><td>System of record</td><td>REST over HTTPS</td></tr>
+          <tr><td>INSA reviewer</td><td>Evidence of compliance</td><td>Submission documents</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h1>3. Functional requirements</h1>
+      <p>Priority: <span class="tag done">M</span> must have, <span class="tag open">S</span> should have. Everything listed is implemented in version 1.0.0 unless a note says otherwise.</p>
+
+      <h3>3.1 Authentication and session (FR-AUTH)</h3>
+      <table class="grid">
+        <thead><tr><th>ID</th><th>Requirement</th><th>Pri</th></tr></thead>
+        <tbody>
+          <tr><td><code>FR-AUTH-01</code></td><td>A new user registers with full name, phone number and password through <code>POST RegisterUsers/</code>.</td><td>M</td></tr>
+          <tr><td><code>FR-AUTH-02</code></td><td>A returning user signs in with phone number and password through <code>POST Login/</code>.</td><td>M</td></tr>
+          <tr><td><code>FR-AUTH-03</code></td><td>On success the backend returns a JWT; the console stores it in <code>localStorage["storeToken"]</code> and the user name in <code>localStorage["ownersName"]</code>.</td><td>M</td></tr>
+          <tr><td><code>FR-AUTH-04</code></td><td>The HTTP client sends the JWT as a Bearer token on every request.</td><td>M</td></tr>
+          <tr><td><code>FR-AUTH-05</code></td><td>On mount the console checks the session through <code>VerifyLogin</code> and routes the user accordingly.</td><td>M</td></tr>
+          <tr><td><code>FR-AUTH-06</code></td><td>Password reset uses OTP: <code>forgetRequest</code> sends the code, <code>verifyPin</code> checks it, <code>updateChangeInpassword/</code> sets the new password.</td><td>M</td></tr>
+          <tr><td><code>FR-AUTH-07</code></td><td>Logout clears local state and returns the user to the login page.</td><td>M</td></tr>
+        </tbody>
+      </table>
+
+      <h3>3.2 Business management (FR-BIZ)</h3>
+      <table class="grid">
+        <thead><tr><th>ID</th><th>Requirement</th><th>Pri</th></tr></thead>
+        <tbody>
+          <tr><td><code>FR-BIZ-01</code></td><td>An authenticated user can create a business with name and details.</td><td>M</td></tr>
+          <tr><td><code>FR-BIZ-02</code></td><td>The console lists every business the user owns or belongs to.</td><td>M</td></tr>
+          <tr><td><code>FR-BIZ-03</code></td><td>The user opens a business from the URL <code>/OpenBusiness?businessId=&lt;uuid&gt;</code>; the console loads the business context and stores it locally.</td><td>M</td></tr>
+          <tr><td><code>FR-BIZ-04</code></td><td>A user can open a business as an employee with role-based access.</td><td>M</td></tr>
+          <tr><td><code>FR-BIZ-05</code></td><td>The console shows the business name and owner name in the header.</td><td>S</td></tr>
+        </tbody>
+      </table>
+
+      <h3>3.3 Items and stock (FR-ITM)</h3>
+      <table class="grid">
+        <thead><tr><th>ID</th><th>Requirement</th><th>Pri</th></tr></thead>
+        <tbody>
+          <tr><td><code>FR-ITM-01</code></td><td>The user can register products with name, quantity and price.</td><td>M</td></tr>
+          <tr><td><code>FR-ITM-02</code></td><td>The user can register expense items.</td><td>M</td></tr>
+          <tr><td><code>FR-ITM-03</code></td><td>The console shows current stock levels and flags items below the minimum quantity.</td><td>M</td></tr>
+          <tr><td><code>FR-ITM-04</code></td><td>The console shows items with the highest sales (top items).</td><td>S</td></tr>
+          <tr><td><code>FR-ITM-05</code></td><td>The user can rebuild or check stock balances from the console.</td><td>S</td></tr>
+        </tbody>
+      </table>
+
+      <h3>3.4 Transactions (FR-TRX)</h3>
+      <table class="grid">
+        <thead><tr><th>ID</th><th>Requirement</th><th>Pri</th></tr></thead>
+        <tbody>
+          <tr><td><code>FR-TRX-01</code></td><td>The user can record a sales transaction for a product.</td><td>M</td></tr>
+          <tr><td><code>FR-TRX-02</code></td><td>The user can record a purchase transaction for a product.</td><td>M</td></tr>
+          <tr><td><code>FR-TRX-03</code></td><td>The user can record an expense transaction.</td><td>M</td></tr>
+          <tr><td><code>FR-TRX-04</code></td><td>The user can record a bank deposit.</td><td>M</td></tr>
+          <tr><td><code>FR-TRX-05</code></td><td>The user can search and view transactions by type and date.</td><td>M</td></tr>
+          <tr><td><code>FR-TRX-06</code></td><td>The user can view each transaction detail.</td><td>S</td></tr>
+        </tbody>
+      </table>
+
+      <h3>3.5 Credit and debt (FR-FIN)</h3>
+      <table class="grid">
+        <thead><tr><th>ID</th><th>Requirement</th><th>Pri</th></tr></thead>
+        <tbody>
+          <tr><td><code>FR-FIN-01</code></td><td>The console lists credit records owed to the business.</td><td>M</td></tr>
+          <tr><td><code>FR-FIN-02</code></td><td>The console lists debt records the business owes.</td><td>M</td></tr>
+          <tr><td><code>FR-FIN-03</code></td><td>The user can pay a debt from the console.</td><td>M</td></tr>
+          <tr><td><code>FR-FIN-04</code></td><td>The console shows net cash flow.</td><td>S</td></tr>
+          <tr><td><code>FR-FIN-05</code></td><td>The console shows a ledger of business finances.</td><td>S</td></tr>
+        </tbody>
+      </table>
+
+      <h3>3.6 Employees (FR-EMP)</h3>
+      <table class="grid">
+        <thead><tr><th>ID</th><th>Requirement</th><th>Pri</th></tr></thead>
+        <tbody>
+          <tr><td><code>FR-EMP-01</code></td><td>The owner can register employees and assign roles.</td><td>M</td></tr>
+          <tr><td><code>FR-EMP-02</code></td><td>The owner can view and manage the employee list.</td><td>M</td></tr>
+          <tr><td><code>FR-EMP-03</code></td><td>Employee access is limited by role permissions.</td><td>M</td></tr>
+        </tbody>
+      </table>
+
+      <h3>3.7 Reports and archive (FR-REP)</h3>
+      <table class="grid">
+        <thead><tr><th>ID</th><th>Requirement</th><th>Pri</th></tr></thead>
+        <tbody>
+          <tr><td><code>FR-REP-01</code></td><td>The console provides reports on sales, purchases, expenses and stock.</td><td>M</td></tr>
+          <tr><td><code>FR-REP-02</code></td><td>The user can archive and restore records.</td><td>S</td></tr>
+          <tr><td><code>FR-REP-03</code></td><td>The console can export data to PDF or Excel.</td><td>S</td></tr>
+        </tbody>
+      </table>
+
+      <h3>3.8 Help (FR-HLP)</h3>
+      <table class="grid">
+        <thead><tr><th>ID</th><th>Requirement</th><th>Pri</th></tr></thead>
+        <tbody>
+          <tr><td><code>FR-HLP-01</code></td><td>The console provides in-app help on registration, business creation, items and transactions.</td><td>S</td></tr>
+          <tr><td><code>FR-HLP-02</code></td><td>The console shows a privacy policy page.</td><td>S</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h1>4. Non-functional requirements</h1>
+      <table class="grid">
+        <thead><tr><th>ID</th><th>Requirement</th></tr></thead>
+        <tbody>
+          <tr><td><code>NFR-SEC-01</code></td><td>All traffic uses HTTPS in production. Tokens are sent as Bearer tokens over HTTPS.</td></tr>
+          <tr><td><code>NFR-SEC-02</code></td><td>The frontend stores only the JWT and non-sensitive profile data in the browser.</td></tr>
+          <tr><td><code>NFR-SEC-03</code></td><td>The server enforces authorization; the frontend does not rely on client checks for security.</td></tr>
+          <tr><td><code>NFR-USE-01</code></td><td>The interface works on mobile and desktop browsers.</td></tr>
+          <tr><td><code>NFR-USE-02</code></td><td>Forms validate required fields before submission.</td></tr>
+          <tr><td><code>NFR-PERF-01</code></td><td>Pages load within a reasonable time on a normal connection.</td></tr>
+          <tr><td><code>NFR-REL-01</code></td><td>The console degrades gracefully when the backend is unreachable.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h1>5. External interface requirements</h1>
+      <h3>5.1 User interface</h3>
+      <p>The console is a browser-based single-page application with a top navigation bar, a left side menu on desktop, and a mobile bottom navigation. Forms use Material-UI components.</p>
+      <h3>5.2 Hardware interfaces</h3>
+      <p>None. The console runs in any modern browser.</p>
+      <h3>5.3 Software interfaces</h3>
+      <p>The console calls the MegaZen Node backend REST API. Endpoints include user registration and login, business management, products, expenses, sales, purchases, bank deposits, credit, debt, employees, balance, ledger and archive. The backend uses MySQL as the database.</p>
+      <h3>5.4 Communications interfaces</h3>
+      <p>HTTPS for REST calls. The backend URL is configured through <code>VITE_APP_targetUrl</code>; the default is <code>http://localhost:2020/</code>.</p>
+    </section>
+
+    <section>
+      <h1>6. Analysis models</h1>
+      <p>The main flows are: register or log in, create or open a business, register products and expense items, record transactions, and view reports. Each business is opened by its URL id, which sets the working context.</p>
+    </section>
+
+    <section>
+      <h1>7. Data requirements</h1>
+      <p>The console handles users, businesses, products, expense items, sales, purchases, expenses, bank deposits, credit, debt, employees, roles and archive records. All data is stored by the backend in MySQL. The frontend keeps only session and business context in browser storage.</p>
+    </section>
+
+    <section>
+      <h1>8. Business rules</h1>
+      <ul>
+        <li>A user must be authenticated to manage a business.</li>
+        <li>A business must be opened before its data can be viewed or changed.</li>
+        <li>Stock is reduced by sales and increased by purchases.</li>
+        <li>Items below the minimum quantity are flagged.</li>
+        <li>Employees see only the features allowed by their role.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h1>9. Requirements traceability</h1>
+      <p>Requirement identifiers (FR-*, NFR-*) are stable. The SDD and test evidence reference them. A reviewer can follow a requirement through to its design element and implementation.</p>
+    </section>
+  </body>
+</html>

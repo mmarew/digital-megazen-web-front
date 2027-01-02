@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MegaZen: INSA Security Submission</title>
+    <style>
+      @page { size: A4; margin: 20mm 16mm 18mm 16mm; }
+      :root { --ink:#14181d; --muted:#5a6472; --line:#c9d1da; --soft:#f2f4f7; --accent:#1f4e79; --warn:#8a5a00; --warn-bg:#fdf6e6; --ok:#1c6b45; --ok-bg:#eef7f2; }
+      * { box-sizing: border-box; }
+      html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 10.2pt; line-height: 1.5; color: var(--ink); margin: 0; padding-left: 6mm; padding-right: 6mm; }
+      h1,h2,h3 { color: var(--accent); page-break-after: avoid; break-after: avoid; }
+      h1 { font-size: 17pt; margin: 0 0 4mm; }
+      h2 { font-size: 13pt; margin: 0 0 3mm; padding-bottom: 1.4mm; border-bottom: 1pt solid var(--accent); }
+      h3 { font-size: 10.8pt; margin: 5mm 0 2mm; }
+      p { margin: 0 0 2.6mm; text-align: justify; }
+      a { color: var(--accent); text-decoration: none; }
+      code,.mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 8.6pt; background: var(--soft); padding: 0.3mm 0.9mm; border-radius: 1mm; }
+      section { page-break-before: always; break-before: page; }
+      section.cover { page-break-before: auto; break-before: auto; }
+      .cover-rule { height: 3.5mm; background: var(--accent); margin-bottom: 14mm; }
+      .cover-title { font-size: 25pt; line-height: 1.15; color: var(--ink); margin: 0 0 4mm; font-weight: 700; }
+      .cover-sub { font-size: 12.5pt; color: var(--muted); margin-bottom: 16mm; }
+      .meta { width: 100%; border-collapse: collapse; margin-bottom: 8mm; }
+      .meta td { padding: 2.4mm 2mm; border-bottom: 0.4pt solid var(--line); vertical-align: top; font-size: 9.6pt; }
+      .meta td:first-child { width: 38mm; color: var(--muted); font-weight: 600; }
+      table.grid { width: 100%; border-collapse: collapse; margin: 0 0 4mm; font-size: 8.9pt; }
+      table.grid th { background: var(--accent); color: #fff; text-align: left; padding: 1.8mm 2mm; font-weight: 600; border: 0.4pt solid var(--accent); }
+      table.grid td { border: 0.4pt solid var(--line); padding: 1.8mm 2mm; vertical-align: top; }
+      table.grid tr:nth-child(even) td { background: var(--soft); }
+      thead { display: table-header-group; }
+      tr { page-break-inside: avoid; break-inside: avoid; }
+      .box { border: 0.5pt solid var(--line); border-left: 2.2pt solid var(--accent); background: var(--soft); padding: 3mm 3.5mm; margin: 0 0 4mm; page-break-inside: avoid; }
+      ul,ol { margin: 0 0 3mm; padding-left: 5.5mm; }
+      li { margin-bottom: 1.2mm; }
+      .toc td { padding: 1.5mm 2mm; border-bottom: 0.4pt dotted var(--line); font-size: 9.4pt; }
+      .toc td:first-child { width: 12mm; color: var(--muted); }
+      .pagebreak { page-break-before: always; break-before: page; }
+    </style>
+  </head>
+  <body>
+    <section class="cover">
+      <div class="cover-rule"></div>
+      <div class="cover-title">INSA Security<br />Submission</div>
+      <div class="cover-sub">MegaZen: business and stock management web console, version 1.0.0</div>
+      <table class="meta">
+        <tr><td>Document</td><td><strong>INSA-SEC-1.0.0</strong></td></tr>
+        <tr><td>Application</td><td>MegaZen, asset type Web Application</td></tr>
+        <tr><td>Standard</td><td>INSA Secure Website Management Standard, 2014 E.C.</td></tr>
+        <tr><td>Submitting entity</td><td>MegaZen</td></tr>
+        <tr><td>Contact person</td><td>Marew Masresha, General Manager (<code>mmarew@gmail.com</code>, <code>0983222221</code>)</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h1>Contents</h1>
+      <table class="toc">
+        <tr><td>1</td><td>Asset information</td></tr>
+        <tr><td>2</td><td>Authentication and session security</td></tr>
+        <tr><td>3</td><td>Authorization</td></tr>
+        <tr><td>4</td><td>Data protection</td></tr>
+        <tr><td>5</td><td>Transport security</td></tr>
+        <tr><td>6</td><td>Input validation</td></tr>
+        <tr><td>7</td><td>Logging and monitoring</td></tr>
+        <tr><td>8</td><td>Conclusion</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h1>1. Asset information</h1>
+      <p>Asset name: MegaZen. Asset type: Web Application. Asset version: 1.0.0. The application lets a business owner or employee manage businesses, products, transactions, credit, debt, employees and reports through a web browser.</p>
+    </section>
+
+    <section>
+      <h1>2. Authentication and session security</h1>
+      <ul>
+        <li>Users log in with a phone number and password.</li>
+        <li>The backend returns a JWT after successful login.</li>
+        <li>The frontend stores the JWT in browser storage and sends it as a Bearer token.</li>
+        <li>Password reset uses an OTP sent by SMS.</li>
+        <li>Logout clears the stored session.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h1>3. Authorization</h1>
+      <p>The backend enforces all authorization. The frontend only guides navigation. Employees see features based on their role. A user can open only businesses they own or belong to.</p>
+    </section>
+
+    <section>
+      <h1>4. Data protection</h1>
+      <ul>
+        <li>The frontend stores only the JWT and non-sensitive profile data.</li>
+        <li>No API secret is embedded in the frontend bundle.</li>
+        <li>Business context is loaded from the URL and mirrored locally for legacy components.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h1>5. Transport security</h1>
+      <p>All production traffic uses HTTPS. The backend URL is configured at build time. The HTTP client uses a 15-second timeout.</p>
+    </section>
+
+    <section>
+      <h1>6. Input validation</h1>
+      <p>Forms validate required fields before submission. The backend validates all inputs. File uploads, where used, are checked for type and size on the backend.</p>
+    </section>
+
+    <section>
+      <h1>7. Logging and monitoring</h1>
+      <p>The backend logs requests with request ids. The frontend shows normalized error messages to users without exposing internal details.</p>
+    </section>
+
+    <section>
+      <h1>8. Conclusion</h1>
+      <p>MegaZen follows the INSA secure website management standard for authentication, authorization, transport security and data protection. The backend remains the authority for all security decisions.</p>
+    </section>
+  </body>
+</html>
