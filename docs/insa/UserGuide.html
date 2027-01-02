@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MegaZen: User Guide</title>
+    <style>
+      @page { size: A4; margin: 20mm 16mm 18mm 16mm; }
+      :root { --ink:#14181d; --muted:#5a6472; --line:#c9d1da; --soft:#f2f4f7; --accent:#1f4e79; --warn:#8a5a00; --warn-bg:#fdf6e6; --ok:#1c6b45; --ok-bg:#eef7f2; }
+      * { box-sizing: border-box; }
+      html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 10.2pt; line-height: 1.5; color: var(--ink); margin: 0; padding-left: 6mm; padding-right: 6mm; }
+      h1,h2,h3 { color: var(--accent); page-break-after: avoid; break-after: avoid; }
+      h1 { font-size: 17pt; margin: 0 0 4mm; }
+      h2 { font-size: 13pt; margin: 0 0 3mm; padding-bottom: 1.4mm; border-bottom: 1pt solid var(--accent); }
+      h3 { font-size: 10.8pt; margin: 5mm 0 2mm; }
+      p { margin: 0 0 2.6mm; text-align: justify; }
+      a { color: var(--accent); text-decoration: none; }
+      code,.mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 8.6pt; background: var(--soft); padding: 0.3mm 0.9mm; border-radius: 1mm; }
+      section { page-break-before: always; break-before: page; }
+      section.cover { page-break-before: auto; break-before: auto; }
+      .cover-rule { height: 3.5mm; background: var(--accent); margin-bottom: 14mm; }
+      .cover-title { font-size: 25pt; line-height: 1.15; color: var(--ink); margin: 0 0 4mm; font-weight: 700; }
+      .cover-sub { font-size: 12.5pt; color: var(--muted); margin-bottom: 16mm; }
+      .meta { width: 100%; border-collapse: collapse; margin-bottom: 8mm; }
+      .meta td { padding: 2.4mm 2mm; border-bottom: 0.4pt solid var(--line); vertical-align: top; font-size: 9.6pt; }
+      .meta td:first-child { width: 38mm; color: var(--muted); font-weight: 600; }
+      table.grid { width: 100%; border-collapse: collapse; margin: 0 0 4mm; font-size: 8.9pt; }
+      table.grid th { background: var(--accent); color: #fff; text-align: left; padding: 1.8mm 2mm; font-weight: 600; border: 0.4pt solid var(--accent); }
+      table.grid td { border: 0.4pt solid var(--line); padding: 1.8mm 2mm; vertical-align: top; }
+      table.grid tr:nth-child(even) td { background: var(--soft); }
+      thead { display: table-header-group; }
+      tr { page-break-inside: avoid; break-inside: avoid; }
+      .box { border: 0.5pt solid var(--line); border-left: 2.2pt solid var(--accent); background: var(--soft); padding: 3mm 3.5mm; margin: 0 0 4mm; page-break-inside: avoid; }
+      ul,ol { margin: 0 0 3mm; padding-left: 5.5mm; }
+      li { margin-bottom: 1.2mm; }
+      .toc td { padding: 1.5mm 2mm; border-bottom: 0.4pt dotted var(--line); font-size: 9.4pt; }
+      .toc td:first-child { width: 12mm; color: var(--muted); }
+      .pagebreak { page-break-before: always; break-before: page; }
+    </style>
+  </head>
+  <body>
+    <section class="cover">
+      <div class="cover-rule"></div>
+      <div class="cover-title">User Guide</div>
+      <div class="cover-sub">MegaZen: business and stock management web console, version 1.0.0</div>
+      <table class="meta">
+        <tr><td>Document</td><td><strong>UserGuide-1.0.0</strong></td></tr>
+        <tr><td>Application</td><td>MegaZen</td></tr>
+        <tr><td>Submitting entity</td><td>MegaZen</td></tr>
+        <tr><td>Contact person</td><td>Marew Masresha, General Manager (<code>mmarew@gmail.com</code>, <code>0983222221</code>)</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h1>Contents</h1>
+      <table class="toc">
+        <tr><td>1</td><td>Getting started</td></tr>
+        <tr><td>2</td><td>Register and log in</td></tr>
+        <tr><td>3</td><td>Manage businesses</td></tr>
+        <tr><td>4</td><td>Open a business</td></tr>
+        <tr><td>5</td><td>Register items</td></tr>
+        <tr><td>6</td><td>Record transactions</td></tr>
+        <tr><td>7</td><td>Credit and debt</td></tr>
+        <tr><td>8</td><td>Employees</td></tr>
+        <tr><td>9</td><td>Reports and stock</td></tr>
+        <tr><td>10</td><td>Troubleshooting</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h1>1. Getting started</h1>
+      <p>Open the MegaZen web address in your browser. You need a phone number and a password. The console works on phones and computers.</p>
+    </section>
+
+    <section>
+      <h1>2. Register and log in</h1>
+      <ol>
+        <li>Click Register and enter your full name, phone number and password.</li>
+        <li>Click Login and enter your phone number and password.</li>
+        <li>If you forget your password, use Forgot Password. The system sends a code by SMS.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h1>3. Manage businesses</h1>
+      <p>After login you see your businesses. You can create a new business with a name and details. You can open any business you own or belong to.</p>
+    </section>
+
+    <section>
+      <h1>4. Open a business</h1>
+      <p>Click a business to open it. The address bar shows the business id. The console loads the business data. The header shows the business name.</p>
+    </section>
+
+    <section>
+      <h1>5. Register items</h1>
+      <p>In an opened business, go to Items. You can add products with name, quantity and price. You can add expense items. Products affect stock; expense items do not.</p>
+    </section>
+
+    <section>
+      <h1>6. Record transactions</h1>
+      <p>Go to Transactions. You can record sales, purchases, expenses and bank deposits. You can search and view transactions by type and date. Each transaction updates stock and balances.</p>
+    </section>
+
+    <section>
+      <h1>7. Credit and debt</h1>
+      <p>The home page shows credit and debt tabs. Credit is money customers owe you. Debt is money you owe suppliers. You can pay a debt from the debt tab.</p>
+    </section>
+
+    <section>
+      <h1>8. Employees</h1>
+      <p>The owner can add employees and give them a role. Employees see only the features allowed by their role.</p>
+    </section>
+
+    <section>
+      <h1>9. Reports and stock</h1>
+      <p>The home page shows an inventory tab with stock levels and items below the minimum quantity. A top tab shows best-selling items. The reports page gives sales, purchase, expense and stock reports. You can export data to PDF or Excel.</p>
+    </section>
+
+    <section>
+      <h1>10. Troubleshooting</h1>
+      <ul>
+        <li>If the page does not load, check your internet connection and refresh.</li>
+        <li>If login fails, check your phone number and password.</li>
+        <li>If a business does not open, check the link and your access rights.</li>
+        <li>If data looks wrong, refresh the page.</li>
+      </ul>
+    </section>
+  </body>
+</html>

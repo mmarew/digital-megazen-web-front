@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MegaZen: Software Design Description</title>
+    <style>
+      @page { size: A4; margin: 20mm 16mm 18mm 16mm; }
+      :root { --ink:#14181d; --muted:#5a6472; --line:#c9d1da; --soft:#f2f4f7; --accent:#1f4e79; --warn:#8a5a00; --warn-bg:#fdf6e6; --ok:#1c6b45; --ok-bg:#eef7f2; }
+      * { box-sizing: border-box; }
+      html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 10.2pt; line-height: 1.5; color: var(--ink); margin: 0; padding-left: 6mm; padding-right: 6mm; }
+      h1,h2,h3 { color: var(--accent); page-break-after: avoid; break-after: avoid; }
+      h1 { font-size: 17pt; margin: 0 0 4mm; }
+      h2 { font-size: 13pt; margin: 0 0 3mm; padding-bottom: 1.4mm; border-bottom: 1pt solid var(--accent); }
+      h3 { font-size: 10.8pt; margin: 5mm 0 2mm; }
+      p { margin: 0 0 2.6mm; text-align: justify; }
+      a { color: var(--accent); text-decoration: none; }
+      code,.mono { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 8.6pt; background: var(--soft); padding: 0.3mm 0.9mm; border-radius: 1mm; }
+      section { page-break-before: always; break-before: page; }
+      section.cover { page-break-before: auto; break-before: auto; }
+      .cover-rule { height: 3.5mm; background: var(--accent); margin-bottom: 14mm; }
+      .cover-title { font-size: 25pt; line-height: 1.15; color: var(--ink); margin: 0 0 4mm; font-weight: 700; }
+      .cover-sub { font-size: 12.5pt; color: var(--muted); margin-bottom: 16mm; }
+      .meta { width: 100%; border-collapse: collapse; margin-bottom: 8mm; }
+      .meta td { padding: 2.4mm 2mm; border-bottom: 0.4pt solid var(--line); vertical-align: top; font-size: 9.6pt; }
+      .meta td:first-child { width: 38mm; color: var(--muted); font-weight: 600; }
+      table.grid { width: 100%; border-collapse: collapse; margin: 0 0 4mm; font-size: 8.9pt; }
+      table.grid th { background: var(--accent); color: #fff; text-align: left; padding: 1.8mm 2mm; font-weight: 600; border: 0.4pt solid var(--accent); }
+      table.grid td { border: 0.4pt solid var(--line); padding: 1.8mm 2mm; vertical-align: top; }
+      table.grid tr:nth-child(even) td { background: var(--soft); }
+      thead { display: table-header-group; }
+      tr { page-break-inside: avoid; break-inside: avoid; }
+      .box { border: 0.5pt solid var(--line); border-left: 2.2pt solid var(--accent); background: var(--soft); padding: 3mm 3.5mm; margin: 0 0 4mm; page-break-inside: avoid; }
+      .box.warn { border-left-color: var(--warn); background: var(--warn-bg); }
+      .box.ok { border-left-color: var(--ok); background: var(--ok-bg); }
+      .box p:last-child { margin-bottom: 0; }
+      .box .t { font-weight: 700; display: block; margin-bottom: 1.4mm; }
+      ul,ol { margin: 0 0 3mm; padding-left: 5.5mm; }
+      li { margin-bottom: 1.2mm; }
+      .toc td { padding: 1.5mm 2mm; border-bottom: 0.4pt dotted var(--line); font-size: 9.4pt; }
+      .toc td:first-child { width: 12mm; color: var(--muted); }
+      pre { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 8.4pt; background: var(--soft); border: 0.4pt solid var(--line); border-left: 2.2pt solid var(--accent); padding: 2.4mm 3mm; margin: 0 0 3.5mm; white-space: pre-wrap; page-break-inside: avoid; }
+      .pagebreak { page-break-before: always; break-before: page; }
+      figure { margin: 0 0 5mm; page-break-inside: avoid; break-inside: avoid; }
+      figure img { width: 100%; border: 0.4pt solid var(--line); background: #fff; display: block; }
+      figcaption { font-size: 8.4pt; color: var(--muted); margin-top: 1.6mm; text-align: center; }
+    </style>
+  </head>
+  <body>
+    <section class="cover">
+      <div class="cover-rule"></div>
+      <div class="cover-title">Software Design<br />Description</div>
+      <div class="cover-sub">MegaZen: business and stock management web console (SPA), version 1.0.0</div>
+      <table class="meta">
+        <tr><td>Document</td><td><strong>SDD-1.0.0</strong>: Software Design Description</td></tr>
+        <tr><td>Application</td><td>MegaZen, asset type Web Application</td></tr>
+        <tr><td>Platform</td><td>React 18 + Vite single-page application, react-router-dom 6, Material-UI, axios</td></tr>
+        <tr><td>Design version</td><td>1.0.0 (as-built)</td></tr>
+        <tr><td>Companion documents</td><td>SRS, TDD/LLD, User Guide, Security Documentation</td></tr>
+        <tr><td>Submitting entity</td><td>MegaZen</td></tr>
+        <tr><td>Contact person</td><td>Marew Masresha, General Manager (<code>mmarew@gmail.com</code>, <code>0983222221</code>)</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h1>Contents</h1>
+      <table class="toc">
+        <tr><td>1</td><td>Introduction</td></tr>
+        <tr><td>2</td><td>System overview</td></tr>
+        <tr><td>3</td><td>Architecture</td></tr>
+        <tr><td>4</td><td>Component design</td></tr>
+        <tr><td>5</td><td>Data design</td></tr>
+        <tr><td>6</td><td>Interface design</td></tr>
+        <tr><td>7</td><td>Security design</td></tr>
+        <tr><td>8</td><td>Deployment</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h1>1. Introduction</h1>
+      <p>This document describes the design of MegaZen 1.0.0, the single-page web console for business and stock management. It follows the SRS and gives the structure, components, data and interfaces of the shipped release.</p>
+    </section>
+
+    <section>
+      <h1>2. System overview</h1>
+      <p>MegaZen is a client-only single-page application. It runs in the browser and calls the MegaZen Node backend over HTTPS. The backend is the system of record for all data.</p>
+      <pre>
+  Browser (React 18 SPA)
+        | HTTPS (REST)
+        v
+  MegaZen Node backend (Express)
+        |
+        v
+  MySQL database
+      </pre>
+    </section>
+
+    <section>
+      <h1>3. Architecture</h1>
+      <h3>3.1 Application stack</h3>
+      <ul>
+        <li>React 18 with Vite build tool.</li>
+        <li>react-router-dom 6 for routing.</li>
+        <li>Material-UI for components.</li>
+        <li>axios for HTTP calls, configured in <code>src/api/client.js</code>.</li>
+        <li>JWT stored in <code>localStorage["storeToken"]</code>.</li>
+      </ul>
+      <h3>3.2 Routing</h3>
+      <p>Routes are defined in <code>src/App.jsx</code>. Public routes: login, register, password reset, help, privacy. Protected routes require an authenticated session. The open business route is <code>/OpenBusiness</code> with nested routes for home, items, employees and transactions.</p>
+      <h3>3.3 State management</h3>
+      <p>Session state (token, owner name) is kept in browser storage. Business context (business id, name, owner, employee role) is loaded from the URL and mirrored to browser storage for legacy components. Component state uses React hooks.</p>
+    </section>
+
+    <section>
+      <h1>4. Component design</h1>
+      <h3>4.1 Pages</h3>
+      <table class="grid">
+        <thead><tr><th>Page</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td>Login / Register</td><td>User authentication and account creation</td></tr>
+          <tr><td>Business</td><td>List and create businesses</td></tr>
+          <tr><td>OpenBusiness</td><td>Container for an opened business</td></tr>
+          <tr><td>OpenBusinessHome</td><td>Dashboard with inventory, debt, credit and top tabs</td></tr>
+          <tr><td>Items</td><td>Register products and expense items</td></tr>
+          <tr><td>Transaction manager</td><td>Record and search sales, purchases, expenses, deposits</td></tr>
+          <tr><td>Employee</td><td>Manage employees</td></tr>
+          <tr><td>Report</td><td>View reports</td></tr>
+          <tr><td>Profile</td><td>User profile</td></tr>
+          <tr><td>Help</td><td>In-app help</td></tr>
+        </tbody>
+      </table>
+      <h3>4.2 Key components</h3>
+      <ul>
+        <li><code>src/api/client.js</code>: axios instance with auth interceptor and error normalization.</li>
+        <li><code>src/Components/Body/UserContext</code>: shared context for progress and input values.</li>
+        <li><code>src/Components/OPEN/OpenBusinessLeftSide</code>: desktop side navigation.</li>
+        <li><code>src/Components/MinimumQTY/GetMinimumQty</code>: stock and minimum quantity view.</li>
+        <li><code>src/Components/MaximumQTY/GetMaximumSales</code>: top sales view.</li>
+        <li><code>src/Components/CreditMGMT</code>, <code>DebtMgmt</code>: credit and debt management.</li>
+        <li><code>src/Components/Bank</code>: bank deposit management.</li>
+        <li><code>src/Components/Products</code>, <code>Expences</code>: item registration.</li>
+        <li><code>src/Components/Transaction</code>: transaction recording and search.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h1>5. Data design</h1>
+      <p>The frontend does not own data. It reads and writes through the backend. Browser storage holds the JWT, owner name, target backend URL, and the opened business context (business id, uuid, name, owner id, employee role).</p>
+      <table class="grid">
+        <thead><tr><th>Stored key</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>storeToken</code></td><td>JWT for authentication</td></tr>
+          <tr><td><code>ownersName</code></td><td>Logged-in user name</td></tr>
+          <tr><td><code>targetUrl</code></td><td>Backend base URL</td></tr>
+          <tr><td><code>businessId</code>, <code>businessUUID</code>, <code>businessName</code></td><td>Opened business context</td></tr>
+          <tr><td><code>employeeRole</code></td><td>Role of the user in the opened business</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h1>6. Interface design</h1>
+      <h3>6.1 Backend REST API</h3>
+      <p>The frontend calls endpoints grouped by area: users and login, businesses, products, expenses, sales, purchases, bank deposits, credit, debt, employees, balance, ledger and archive. Authentication uses a Bearer token.</p>
+      <h3>6.2 Open business loading</h3>
+      <p>The frontend reads the business id from the URL, calls <code>GET business/open?businessuuid=&lt;uuid&gt;</code>, and fills the local business context once the response arrives.</p>
+    </section>
+
+    <section>
+      <h1>7. Security design</h1>
+      <ul>
+        <li>Authentication uses phone number and password, with OTP for password reset.</li>
+        <li>The JWT is sent as a Bearer token over HTTPS.</li>
+        <li>The frontend stores only the JWT and non-sensitive profile data.</li>
+        <li>Authorization is enforced by the backend; frontend checks only guide navigation.</li>
+        <li>Logout clears local session data.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h1>8. Deployment</h1>
+      <p>The frontend is built with Vite and served as static files. The backend URL is set at build time through <code>VITE_APP_targetUrl</code>. No server-side rendering is used.</p>
+    </section>
+  </body>
+</html>
