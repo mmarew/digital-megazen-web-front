@@ -58,6 +58,21 @@
 .loginForm div {
   max-width: 400px;
 }
+.authErrorText {
+  color: #dc2626;
+  padding: 10px 0;
+  font-size: 14px;
+}
+.authFormColumn {
+  display: flex;
+  flex-direction: column;
+  max-width: 500px;
+}
+.authLinksRow {
+  display: flex;
+  justify-content: space-around;
+  margin: 8px 0 12px;
+}
 .titleTohaveAccount {
   display: flex;
   /* text-align: center; */

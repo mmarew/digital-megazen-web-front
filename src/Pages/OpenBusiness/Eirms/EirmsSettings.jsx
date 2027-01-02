@@ -26,6 +26,10 @@ import {
   testEirmsConfig,
   upsertEirmsConfig,
 } from "../../../api/eirms";
+import {
+  createEirmsConfigSchema,
+  validateWithYup,
+} from "../../../validations/yupSchemas";
 
 const INITIAL_FORM = {
   tin: "",
@@ -64,6 +68,7 @@ function EirmsSettings() {
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
   const [feedback, setFeedback] = useState(null);
+  const [fieldErrors, setFieldErrors] = useState({});
 
   const loadConfig = async () => {
     if (!businessId) return;
@@ -113,6 +118,7 @@ function EirmsSettings() {
   const handleChange = (field) => (e) => {
     const value =
       e.target.type === "checkbox" ? e.target.checked : e.target.value;
+    setFieldErrors((prev) => ({ ...prev, [field]: "" }));
     setForm((prev) => ({ ...prev, [field]: value }));
   };
 
@@ -121,6 +127,7 @@ function EirmsSettings() {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
+      setFieldErrors((prev) => ({ ...prev, [field]: "" }));
       setForm((prev) => ({ ...prev, [field]: String(reader.result || "") }));
     };
     reader.readAsText(file);
@@ -130,6 +137,14 @@ function EirmsSettings() {
   const handleSave = async (e) => {
     e.preventDefault();
     setFeedback(null);
+    const schema = createEirmsConfigSchema(Boolean(meta?.configured));
+    const check = validateWithYup(schema, form);
+    if (!check.valid) {
+      setFieldErrors(check.fieldErrors);
+      setFeedback({ type: "error", text: check.firstError });
+      return;
+    }
+    setFieldErrors({});
     setSaving(true);
     try {
       const payload = {
@@ -280,40 +295,40 @@ function EirmsSettings() {
 
       <Card className={styles.surfaceCard}>
         <CardContent className={styles.cardInner}>
-          <form onSubmit={handleSave}>
+          <form noValidate onSubmit={handleSave}>
             <Typography variant="subtitle1" fontWeight={600} className={styles.sectionTitle}>
               Taxpayer & Seller Profile
             </Typography>
             <Grid container spacing={2} className={styles.gridSection}>
               <Grid item xs={12} sm={4}>
-                <TextField fullWidth required label="TIN" value={form.tin} onChange={handleChange("tin")} size="small" />
+                <TextField fullWidth required label="TIN" value={form.tin} onChange={handleChange("tin")} error={Boolean(fieldErrors.tin)} helperText={fieldErrors.tin || ""} size="small" />
               </Grid>
               <Grid item xs={12} sm={8}>
-                <TextField fullWidth required label="Legal Name" value={form.legalName} onChange={handleChange("legalName")} size="small" />
+                <TextField fullWidth required label="Legal Name" value={form.legalName} onChange={handleChange("legalName")} error={Boolean(fieldErrors.legalName)} helperText={fieldErrors.legalName || ""} size="small" />
               </Grid>
               <Grid item xs={12} sm={4}>
-                <TextField fullWidth label="VAT Number" value={form.vatNumber} onChange={handleChange("vatNumber")} size="small" />
+                <TextField fullWidth label="VAT Number" value={form.vatNumber} onChange={handleChange("vatNumber")} error={Boolean(fieldErrors.vatNumber)} helperText={fieldErrors.vatNumber || ""} size="small" />
               </Grid>
               <Grid item xs={12} sm={4}>
-                <TextField fullWidth required label="Phone" value={form.phone} onChange={handleChange("phone")} size="small" />
+                <TextField fullWidth required label="Phone" value={form.phone} onChange={handleChange("phone")} error={Boolean(fieldErrors.phone)} helperText={fieldErrors.phone || ""} size="small" />
               </Grid>
               <Grid item xs={12} sm={4}>
-                <TextField fullWidth label="Email" type="email" value={form.email} onChange={handleChange("email")} size="small" />
+                <TextField fullWidth label="Email" type="email" value={form.email} onChange={handleChange("email")} error={Boolean(fieldErrors.email)} helperText={fieldErrors.email || ""} size="small" />
               </Grid>
               <Grid item xs={6} sm={3}>
-                <TextField fullWidth required label="Region Code" value={form.regionCode} onChange={handleChange("regionCode")} size="small" />
+                <TextField fullWidth required label="Region Code" value={form.regionCode} onChange={handleChange("regionCode")} error={Boolean(fieldErrors.regionCode)} helperText={fieldErrors.regionCode || ""} size="small" />
               </Grid>
               <Grid item xs={6} sm={3}>
-                <TextField fullWidth required label="City Code" value={form.cityCode} onChange={handleChange("cityCode")} size="small" />
+                <TextField fullWidth required label="City Code" value={form.cityCode} onChange={handleChange("cityCode")} error={Boolean(fieldErrors.cityCode)} helperText={fieldErrors.cityCode || ""} size="small" />
               </Grid>
               <Grid item xs={6} sm={3}>
-                <TextField fullWidth required label="Wereda Code" value={form.weredaCode} onChange={handleChange("weredaCode")} size="small" />
+                <TextField fullWidth required label="Wereda Code" value={form.weredaCode} onChange={handleChange("weredaCode")} error={Boolean(fieldErrors.weredaCode)} helperText={fieldErrors.weredaCode || ""} size="small" />
               </Grid>
               <Grid item xs={6} sm={3}>
-                <TextField fullWidth label="House Number (optional)" value={form.houseNumber} onChange={handleChange("houseNumber")} size="small" />
+                <TextField fullWidth label="House Number (optional)" value={form.houseNumber} onChange={handleChange("houseNumber")} error={Boolean(fieldErrors.houseNumber)} helperText={fieldErrors.houseNumber || ""} size="small" />
               </Grid>
               <Grid item xs={12} sm={6}>
-                <TextField fullWidth label="Kebele" value={form.kebele} onChange={handleChange("kebele")} size="small" />
+                <TextField fullWidth label="Kebele" value={form.kebele} onChange={handleChange("kebele")} error={Boolean(fieldErrors.kebele)} helperText={fieldErrors.kebele || ""} size="small" />
               </Grid>
               <Grid item xs={12} sm={6}>
                 <TextField select fullWidth label="Default DRF Levy" value={form.drfCode} onChange={handleChange("drfCode")} size="small">
@@ -349,10 +364,10 @@ function EirmsSettings() {
                 </TextField>
               </Grid>
               <Grid item xs={12} sm={4}>
-                <TextField fullWidth required label="System Number" value={form.systemNumber} onChange={handleChange("systemNumber")} size="small" />
+                <TextField fullWidth required label="System Number" value={form.systemNumber} onChange={handleChange("systemNumber")} error={Boolean(fieldErrors.systemNumber)} helperText={fieldErrors.systemNumber || ""} size="small" />
               </Grid>
               <Grid item xs={12} sm={4}>
-                <TextField fullWidth required label="Client ID" value={form.clientId} onChange={handleChange("clientId")} size="small" />
+                <TextField fullWidth required label="Client ID" value={form.clientId} onChange={handleChange("clientId")} error={Boolean(fieldErrors.clientId)} helperText={fieldErrors.clientId || ""} size="small" />
               </Grid>
               <Grid item xs={12} sm={6}>
                 <TextField
@@ -362,6 +377,8 @@ function EirmsSettings() {
                   required={!cfg?.hasClientSecret}
                   value={form.clientSecret}
                   onChange={handleChange("clientSecret")}
+                  error={Boolean(fieldErrors.clientSecret)}
+                  helperText={fieldErrors.clientSecret || ""}
                   size="small"
                 />
               </Grid>
@@ -373,6 +390,8 @@ function EirmsSettings() {
                   required={!cfg?.hasApiKey}
                   value={form.apiKey}
                   onChange={handleChange("apiKey")}
+                  error={Boolean(fieldErrors.apiKey)}
+                  helperText={fieldErrors.apiKey || ""}
                   size="small"
                 />
               </Grid>
@@ -395,6 +414,8 @@ function EirmsSettings() {
                   placeholder="-----BEGIN CERTIFICATE-----"
                   value={form.certPem}
                   onChange={handleChange("certPem")}
+                  error={Boolean(fieldErrors.certPem)}
+                  helperText={fieldErrors.certPem || ""}
                   size="small"
                 />
               </Grid>
@@ -417,6 +438,8 @@ function EirmsSettings() {
                   placeholder="-----BEGIN PRIVATE KEY-----"
                   value={form.privateKeyPem}
                   onChange={handleChange("privateKeyPem")}
+                  error={Boolean(fieldErrors.privateKeyPem)}
+                  helperText={fieldErrors.privateKeyPem || ""}
                   size="small"
                 />
               </Grid>
@@ -434,6 +457,8 @@ function EirmsSettings() {
                   label="Next Invoice Counter"
                   value={form.nextInvoiceCounter}
                   onChange={handleChange("nextInvoiceCounter")}
+                  error={Boolean(fieldErrors.nextInvoiceCounter)}
+                  helperText={fieldErrors.nextInvoiceCounter || ""}
                   size="small"
                 />
               </Grid>
@@ -444,6 +469,8 @@ function EirmsSettings() {
                   label="Next Document Number"
                   value={form.nextDocumentNumber}
                   onChange={handleChange("nextDocumentNumber")}
+                  error={Boolean(fieldErrors.nextDocumentNumber)}
+                  helperText={fieldErrors.nextDocumentNumber || ""}
                   size="small"
                 />
               </Grid>
@@ -454,6 +481,8 @@ function EirmsSettings() {
                   label="Next Receipt Counter"
                   value={form.nextReceiptCounter}
                   onChange={handleChange("nextReceiptCounter")}
+                  error={Boolean(fieldErrors.nextReceiptCounter)}
+                  helperText={fieldErrors.nextReceiptCounter || ""}
                   size="small"
                 />
               </Grid>

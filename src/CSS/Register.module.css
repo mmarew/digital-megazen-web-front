@@ -46,6 +46,20 @@
 .rightSideWrapper {
   display: none;
 }
+.errorText {
+  color: #dc2626;
+  padding-bottom: 10px;
+  font-size: 14px;
+}
+.successPaper {
+  padding: 20px;
+  margin: 20px;
+}
+.loginSwitchLink {
+  text-decoration: none;
+  color: #5e92ff;
+  cursor: pointer;
+}
 
 @media (min-width: 800px) {
   .rightSideWrapper {

@@ -14,56 +14,61 @@ import { ConsumeableContext } from "../Components/Body/UserContext/UserContext";
 import ImgApp from "../ImgSlider";
 import ErrorHandler from "../Components/Utilities/ErrorHandler";
 import VerifyLogin from "./VerifyLogin";
+import { registerSchema, validateWithYup } from "../validations/yupSchemas";
+
 function Register() {
   const [registrationStatus, setRegistrationStatus] = useState("");
-
-  const [Errors, setErrors] = useState({
-    Message: "Not Found",
-    Detail: "",
-  });
+  const [Errors, setErrors] = useState({ Message: "", Detail: "" });
+  const [fieldErrors, setFieldErrors] = useState({});
   const [Processing, setProcessing] = useState(false);
-  let serverUrl = localStorage.getItem("targetUrl");
+  const serverUrl = localStorage.getItem("targetUrl");
   const navigate = useNavigate();
-  const [RegisterForm, setRegisterForm] = useState({});
-  let handleRegistrationChange = (e) => {
-    e.preventDefault();
-    let value = e.target.value,
-      names = e.target.name;
-    setRegisterForm({ ...RegisterForm, [names]: value });
-    setErrors({ Detail: "", Message: "" });
-  };
+  const [RegisterForm, setRegisterForm] = useState({
+    fullName: "",
+    registerPhone: "",
+    registerPassword: "",
+    retypePasswod: "",
+  });
   const { setownersName } = ConsumeableContext();
 
-  let handleRegistrationSubmit = async (e) => {
-    try {
-      e.preventDefault();
-      setRegistrationStatus("");
-      setErrors({ Detail: "", Message: "" });
-      let { retypePasswod, registerPassword } = RegisterForm;
+  const handleRegistrationChange = (e) => {
+    const { name, value } = e.target;
+    setRegisterForm((prev) => ({ ...prev, [name]: value }));
+    setErrors({ Detail: "", Message: "" });
+    setFieldErrors((prev) => ({ ...prev, [name]: "" }));
+  };
 
-      if (retypePasswod !== registerPassword)
-        return setTimeout(() =>
-          setErrors({
-            Detail: "Password does not match",
-            Message: "Password does not match",
-          })
-        );
+  const handleRegistrationSubmit = async (e) => {
+    e.preventDefault();
+    setRegistrationStatus("");
+    setErrors({ Detail: "", Message: "" });
+
+    const check = validateWithYup(registerSchema, RegisterForm);
+    if (!check.valid) {
+      setFieldErrors(check.fieldErrors);
+      setErrors({ Detail: check.firstError, Message: "Validation" });
+      return;
+    }
+    setFieldErrors({});
+
+    try {
       setProcessing(true);
-      let response = await api.post(
-        serverUrl + "RegisterUsers/",
-        RegisterForm
-      );
+      const { fullName, registerPhone, registerPassword } = check.data;
+      const response = await api.post(serverUrl + "RegisterUsers/", {
+        fullName,
+        registerPhone,
+        registerPassword,
+      });
       setProcessing(false);
-      let data = response.data.data,
-        token = response.data.token;
-      if (data == "Data is inserted successfully.") {
+      const { data, token } = response.data;
+      if (data === "Data is inserted successfully.") {
         setRegistrationStatus("Success");
-        setownersName(RegisterForm.fullName);
+        setownersName(fullName);
         localStorage.setItem("storeToken", token);
-        localStorage.setItem("ownersName", RegisterForm.fullName);
+        localStorage.setItem("ownersName", fullName);
       } else {
-        localStorage.setItem("ownersName", RegisterForm.fullName);
-        setownersName(RegisterForm.fullName);
+        localStorage.setItem("ownersName", fullName);
+        setownersName(fullName);
         navigate("/login");
       }
     } catch (error) {
@@ -71,20 +76,21 @@ function Register() {
       ErrorHandler(error, setErrors);
     }
   };
+
   useEffect(() => {
-    let VerifyUsersLogin = async () => {
-      let responces = await VerifyLogin();
-      if (responces?.data == "alreadyConnected") {
+    const verify = async () => {
+      const responces = await VerifyLogin();
+      if (responces?.data === "alreadyConnected") {
         navigate("/");
       }
     };
-    VerifyUsersLogin();
+    verify();
   }, []);
 
   return (
     <div className={loginCss.loginWrapper}>
-      {registrationStatus == "Success" ? (
-        <Paper sx={{ padding: "20px", margin: "20px" }}>
+      {registrationStatus === "Success" ? (
+        <Paper className={registerCss.successPaper}>
           <Typography variant="body1">
             You are registered successfully. Thank you for registering.
           </Typography>
@@ -98,23 +104,26 @@ function Register() {
             Create an account
           </div>
           <div className={registerCss.subTitleCreateAccount}>
-            By creating an account you can administer your shops or other's shop
+            By creating an account you can administer your shops or other&apos;s shop
           </div>
           <form
+            noValidate
             className={registerCss.userRegistrationForm}
             onSubmit={handleRegistrationSubmit}
-            action=""
           >
-            <div style={{ color: "red", paddingBottom: "10px" }}>
-              {Errors.Detail}
-            </div>
+            {Errors.Detail && (
+              <div className={registerCss.errorText}>{Errors.Detail}</div>
+            )}
 
             <LinearProgress id="LinearProgress2" />
             <TextField
               fullWidth
               required
               name="fullName"
+              value={RegisterForm.fullName}
               onChange={handleRegistrationChange}
+              error={Boolean(fieldErrors.fullName)}
+              helperText={fieldErrors.fullName || ""}
               type="text"
               label="Full Name"
             />
@@ -123,36 +132,42 @@ function Register() {
               fullWidth
               required
               name="registerPhone"
+              value={RegisterForm.registerPhone}
               onChange={handleRegistrationChange}
+              error={Boolean(fieldErrors.registerPhone)}
+              helperText={fieldErrors.registerPhone || ""}
               type="tel"
-              label="phone number"
+              label="Phone number"
             />
 
             <TextField
               fullWidth
               required
               name="registerPassword"
+              value={RegisterForm.registerPassword}
               onChange={handleRegistrationChange}
+              error={Boolean(fieldErrors.registerPassword)}
+              helperText={fieldErrors.registerPassword || ""}
               type="password"
               label="Password"
             />
+
             <TextField
               fullWidth
               required
               name="retypePasswod"
+              value={RegisterForm.retypePasswod}
               onChange={handleRegistrationChange}
+              error={Boolean(fieldErrors.retypePasswod)}
+              helperText={fieldErrors.retypePasswod || ""}
               type="password"
-              label="retype Password"
+              label="Retype Password"
             />
 
             <div>
               <span>Already have an account? </span>
               <span
-                style={{
-                  textDecoration: "none",
-                  color: "#6998ff",
-                  cursor: "pointer",
-                }}
+                className={registerCss.loginSwitchLink}
                 onClick={() => navigate("/login")}
               >
                 Login here
@@ -165,7 +180,6 @@ function Register() {
                 variant="contained"
                 name="submitButton"
                 type="submit"
-                placeholder=""
                 color="primary"
               >
                 Register

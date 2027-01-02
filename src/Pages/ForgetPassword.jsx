@@ -7,6 +7,12 @@ import { Link, useNavigate } from "react-router-dom";
 import ErrorHandler from "../Components/Utilities/ErrorHandler";
 import ErrorDisplayer from "../Components/Utilities/ErrorDisplayer";
 import ImgApp from "../ImgSlider";
+import {
+  forgetPasswordSchema,
+  forgetPhoneSchema,
+  forgetPinSchema,
+  validateWithYup,
+} from "../validations/yupSchemas";
 
 function ForgetPassword() {
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -16,7 +22,7 @@ function ForgetPassword() {
     retypedPassword: "",
   });
   const [processing, setProcessing] = useState(false);
-
+  const [fieldErrors, setFieldErrors] = useState({});
   const [errors, setErrors] = useState({
     Message: null,
     Detail: null,
@@ -27,20 +33,29 @@ function ForgetPassword() {
     showPhoneNumber: true,
   });
 
-  let serverUrl = localStorage.getItem("targetUrl");
-  let navigate = useNavigate();
+  const serverUrl = localStorage.getItem("targetUrl");
+  const navigate = useNavigate();
 
   const handlePhoneNumberChange = (e) => {
     setPhoneNumber(e.target.value);
+    setFieldErrors((prev) => ({ ...prev, phoneNumber: "" }));
+    setErrors({ Message: null, Detail: null });
   };
 
   const submitRegistrationRequest = async (e) => {
     e.preventDefault();
+    const check = validateWithYup(forgetPhoneSchema, { phoneNumber });
+    if (!check.valid) {
+      setFieldErrors(check.fieldErrors);
+      setErrors({ Message: "Validation", Detail: check.firstError });
+      return;
+    }
+    setFieldErrors({});
     setProcessing(true);
     setErrors({ Message: null, Detail: null });
     try {
       const response = await api.post(serverUrl + "forgetRequest/", {
-        phoneNumber,
+        phoneNumber: check.data.phoneNumber,
       });
       localStorage.removeItem("forgetUniqueId");
       const message = response?.data?.data;
@@ -48,7 +63,6 @@ function ForgetPassword() {
         setErrors({ Message: "SUCCESS", Detail: message });
       }
       setshowForms({ ...showForms, showPhoneNumber: false, showPinCode: true });
-
       setProcessing(false);
     } catch (error) {
       setProcessing(false);
@@ -58,12 +72,19 @@ function ForgetPassword() {
 
   const verifyPincode = async (e) => {
     e.preventDefault();
+    const check = validateWithYup(forgetPinSchema, { pincode });
+    if (!check.valid) {
+      setFieldErrors(check.fieldErrors);
+      setErrors({ Message: "Validation", Detail: check.firstError });
+      return;
+    }
+    setFieldErrors({});
     try {
       setProcessing(true);
       setErrors({ Message: null, Detail: null });
       const response = await api.post(serverUrl + "verifyPin/", {
-        phoneNumber,
-        pincode,
+        phoneNumber: phoneNumber.trim(),
+        pincode: check.data.pincode,
       });
       setProcessing(false);
       if (response.data.data === "correctPin") {
@@ -85,16 +106,18 @@ function ForgetPassword() {
 
   const updatePassword = async (e) => {
     e.preventDefault();
-    if (password.password !== password.retypedPassword) {
-      setErrors({ Message: "Password mismatch", Detail: "Password mismatch" });
+    const check = validateWithYup(forgetPasswordSchema, password);
+    if (!check.valid) {
+      setFieldErrors(check.fieldErrors);
+      setErrors({ Message: "Validation", Detail: check.firstError });
       return;
     }
-
+    setFieldErrors({});
     setProcessing(true);
     try {
       const response = await api.post(serverUrl + "updateChangeInpassword/", {
-        phoneNumber,
-        password,
+        phoneNumber: phoneNumber.trim(),
+        password: check.data,
       });
       if (response.data.data === "passwordChanged") {
         navigate("/login");
@@ -112,6 +135,7 @@ function ForgetPassword() {
         <div className={forgetCss.forgetFormWrapper}>
           {showForms.showPhoneNumber && (
             <form
+              noValidate
               onSubmit={submitRegistrationRequest}
               className={forgetCss.forgetForm}
             >
@@ -122,7 +146,10 @@ function ForgetPassword() {
                 className={forgetCss.phoneNumberInput}
                 required
                 type="tel"
+                value={phoneNumber}
                 onChange={handlePhoneNumberChange}
+                error={Boolean(fieldErrors.phoneNumber)}
+                helperText={fieldErrors.phoneNumber || ""}
                 label="Enter Phone Number"
               />
               {errors.Message && <ErrorDisplayer error={errors.Detail} />}
@@ -152,7 +179,7 @@ function ForgetPassword() {
           )}
 
           {showForms.showPinCode && (
-            <form className={forgetCss.pincodeWrapper} onSubmit={verifyPincode}>
+            <form noValidate className={forgetCss.pincodeWrapper} onSubmit={verifyPincode}>
               <p className={forgetCss.pincodeMessage}>
                 Your forgotten resetting PIN has been sent to your phone. Please
                 check your phone and enter it in the following input field.
@@ -160,8 +187,15 @@ function ForgetPassword() {
               <TextField
                 className={forgetCss.pincodeInput}
                 required
-                onChange={(e) => setPincode(e.target.value)}
-                type="number"
+                value={pincode}
+                onChange={(e) => {
+                  setPincode(e.target.value);
+                  setFieldErrors((prev) => ({ ...prev, pincode: "" }));
+                }}
+                error={Boolean(fieldErrors.pincode)}
+                helperText={fieldErrors.pincode || ""}
+                type="text"
+                inputProps={{ maxLength: 6 }}
                 label="Enter Pin Code"
               />
               {errors.Message && <ErrorDisplayer error={errors.Detail} />}
@@ -171,20 +205,16 @@ function ForgetPassword() {
                     Processing .....
                   </Button>
                 ) : (
-                  <Button
-                    fullWidth
-                    variant="contained"
-                    color="primary"
-                    type="submit"
-                  >
+                  <Button fullWidth variant="contained" color="primary" type="submit">
                     Verify
                   </Button>
                 )}
               </div>
             </form>
           )}
+
           {showForms.showPassword && (
-            <form className={forgetCss.passwordForm} onSubmit={updatePassword}>
+            <form noValidate className={forgetCss.passwordForm} onSubmit={updatePassword}>
               <h3 className={forgetCss.passwordFormTitle}>
                 Please Enter Your New Password
               </h3>
@@ -193,9 +223,13 @@ function ForgetPassword() {
                 className={forgetCss.passwordInput}
                 required
                 name="password"
-                onChange={(e) =>
-                  setPassword({ ...password, password: e.target.value })
-                }
+                value={password.password}
+                onChange={(e) => {
+                  setPassword({ ...password, password: e.target.value });
+                  setFieldErrors((prev) => ({ ...prev, password: "" }));
+                }}
+                error={Boolean(fieldErrors.password)}
+                helperText={fieldErrors.password || ""}
                 type="password"
                 label="Enter Password"
               />
@@ -204,9 +238,13 @@ function ForgetPassword() {
                 className={forgetCss.passwordInput}
                 required
                 name="retypedPassword"
-                onChange={(e) =>
-                  setPassword({ ...password, retypedPassword: e.target.value })
-                }
+                value={password.retypedPassword}
+                onChange={(e) => {
+                  setPassword({ ...password, retypedPassword: e.target.value });
+                  setFieldErrors((prev) => ({ ...prev, retypedPassword: "" }));
+                }}
+                error={Boolean(fieldErrors.retypedPassword)}
+                helperText={fieldErrors.retypedPassword || ""}
                 type="password"
                 label="Re-enter Password"
               />
@@ -215,7 +253,7 @@ function ForgetPassword() {
               <Box>
                 {processing ? (
                   <Button fullWidth disabled>
-                    Processing .....{" "}
+                    Processing .....
                   </Button>
                 ) : (
                   <Button

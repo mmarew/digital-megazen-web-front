@@ -4,60 +4,67 @@ import api from "../api/client.js";
 import { Button, LinearProgress, TextField, Box } from "@mui/material";
 import { Link, useNavigate } from "react-router-dom";
 import ImgApp from "../ImgSlider";
-import { ConsumeableContext } from "../Components/Body/UserContext/UserContext";
 import Localstorage from "../Components/Body/LocalStorage/Localstorage";
 import VerifyLogin from "./VerifyLogin";
 import DecodeJWT from "../Components/Utilities/DecodeJWT";
 import ErrorHandler from "../Components/Utilities/ErrorHandler";
+import { loginSchema, validateWithYup } from "../validations/yupSchemas";
 
 function Login() {
-  let serverAddress = localStorage.getItem("targetUrl");
-  let Navigate = useNavigate();
+  const serverAddress = localStorage.getItem("targetUrl");
+  const Navigate = useNavigate();
   const [loginErrors, setloginErrors] = useState({ Message: "", Detail: "" });
-  const [loginForm, setloginForm] = useState({});
-  const { setownersName } = ConsumeableContext();
-  let submitForm = async (e) => {
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [loginForm, setloginForm] = useState({ phoneNumber: "", Password: "" });
+  const [Process, setProcess] = useState(false);
+
+  const submitForm = async (e) => {
+    e.preventDefault();
+    const check = validateWithYup(loginSchema, loginForm);
+    if (!check.valid) {
+      setFieldErrors(check.fieldErrors);
+      setloginErrors({ Message: "Validation", Detail: check.firstError });
+      return;
+    }
+    setFieldErrors({});
     try {
-      e.preventDefault();
       setProcess(true);
-      let response = await api.post(serverAddress + "Login/", loginForm);
+      const response = await api.post(serverAddress + "Login/", check.data);
       setProcess(false);
-      if (response.data == "Not Registered Phone Number") {
-        return setloginErrors(response.data);
+      if (response.data === "Not Registered Phone Number") {
+        return setloginErrors({ Message: response.data, Detail: response.data });
       }
 
-      let { Message, token, data } = response.data;
+      const { token, data } = response.data;
       setloginErrors({ Message: "", Detail: "" });
-      if (data == "login successfully.") {
-        let { usersFullName } = DecodeJWT(token);
+      if (data === "login successfully.") {
+        const { usersFullName } = DecodeJWT(token);
         localStorage.setItem("ownersName", usersFullName);
         localStorage.setItem("storeToken", token);
         Navigate("/Business");
       } else {
-        setloginErrors({ Message: data, Detail: "" });
+        setloginErrors({ Message: data, Detail: data });
       }
     } catch (error) {
       setProcess(false);
-      // setloginErrors(error.message);
       ErrorHandler(error, setloginErrors);
     }
   };
-  let handleFormData = (e) => {
+
+  const handleFormData = (e) => {
+    const { name, value } = e.target;
     setloginErrors({ Message: "", Detail: "" });
-    let values = e.target.value;
-    let names = e.target.name;
-    setloginForm({ ...loginForm, [names]: values });
+    setFieldErrors((prev) => ({ ...prev, [name]: "" }));
+    setloginForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  let navigate = useNavigate();
   useEffect(() => {
     Localstorage();
     setProcess(true);
-    let data = VerifyLogin();
-    data
+    VerifyLogin()
       .then((response) => {
-        if (response?.data == "alreadyConnected") {
-          navigate("/");
+        if (response?.data === "alreadyConnected") {
+          Navigate("/");
         }
         setProcess(false);
       })
@@ -66,7 +73,7 @@ function Login() {
         ErrorHandler(error, setloginErrors);
       });
   }, []);
-  const [Process, setProcess] = useState(false);
+
   return (
     <div className={loginCss.loginWrapper}>
       <div className={loginCss.LeftSide}>
@@ -76,26 +83,19 @@ function Login() {
         </div>
 
         {loginErrors.Message && (
-          <div style={{ color: "red", padding: "10px" }}>
-            {loginErrors.Detail}
-          </div>
+          <div className={loginCss.authErrorText}>{loginErrors.Detail}</div>
         )}
-        <form
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            maxWidth: "500px",
-          }}
-          onSubmit={submitForm}
-          action=""
-        >
+        <form noValidate className={loginCss.authFormColumn} onSubmit={submitForm}>
           <TextField
             fullWidth
             required
             name="phoneNumber"
+            value={loginForm.phoneNumber}
             onChange={handleFormData}
+            error={Boolean(fieldErrors.phoneNumber)}
+            helperText={fieldErrors.phoneNumber || ""}
             type="text"
-            label="phone number"
+            label="Phone number"
           />
           <br />
 
@@ -103,15 +103,15 @@ function Login() {
             fullWidth
             required
             name="Password"
+            value={loginForm.Password}
             onChange={handleFormData}
+            error={Boolean(fieldErrors.Password)}
+            helperText={fieldErrors.Password || ""}
             type="password"
             label="Password"
           />
-          <Box sx={{ display: "flex", justifyContent: "space-around" }}>
-            <Link
-              className={loginCss.passwordForgotten}
-              to={"/forgetPaassword"}
-            >
+          <Box className={loginCss.authLinksRow}>
+            <Link className={loginCss.passwordForgotten} to={"/forgetPaassword"}>
               Forgot Password?
             </Link>
             <Link className={loginCss.passwordForgotten} to={"/help"}>
@@ -127,7 +127,7 @@ function Login() {
           )}
           <div className={loginCss.signupRegister}>
             <div className={loginCss.titleTohaveAccount}>
-              <span> Don't have an account? </span>
+              <span> Don&apos;t have an account? </span>
               <Link to="/register" className={loginCss.RegisterTex}>
                 &nbsp; Register.
               </Link>

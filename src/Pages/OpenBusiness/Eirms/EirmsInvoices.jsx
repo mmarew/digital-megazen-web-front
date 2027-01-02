@@ -42,6 +42,11 @@ import {
   verifyEirmsInvoice,
 } from "../../../api/eirms";
 import EirmsPrintReceiptDialog from "../../../Components/Eirms/EirmsPrintReceiptDialog";
+import {
+  eirmsCancelSchema,
+  eirmsReceiptSchema,
+  validateWithYup,
+} from "../../../validations/yupSchemas";
 
 const STATUS_COLOR = {
   A: "success",
@@ -60,6 +65,7 @@ function EirmsInvoices() {
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
   const [feedback, setFeedback] = useState(null);
+  const [dialogErrors, setDialogErrors] = useState({});
 
   const [filters, setFilters] = useState({
     status: "",
@@ -171,6 +177,7 @@ function EirmsInvoices() {
       const remaining = Math.max(0, Number(inv.totalValue || 0) - paidSum);
       const startedPartial = paidReceipts.some((r) => r.paymentCoverage === "PARTIAL");
 
+      setDialogErrors({});
       setReceiptDialog({
         open: true,
         invoice: inv,
@@ -191,6 +198,19 @@ function EirmsInvoices() {
   const handleSubmitReceipt = async () => {
     const inv = receiptDialog.invoice;
     if (!inv) return;
+    const check = validateWithYup(eirmsReceiptSchema, {
+      collectedAmount: receiptDialog.collectedAmount === "" ? undefined : Number(receiptDialog.collectedAmount),
+      paymentCoverage: receiptDialog.paymentCoverage,
+      remainingAmount: receiptDialog.remainingAmount,
+      modeOfPayment: receiptDialog.modeOfPayment,
+      reason: receiptDialog.reason,
+      collectorName: receiptDialog.collectorName,
+    });
+    if (!check.valid) {
+      setDialogErrors(check.fieldErrors);
+      return;
+    }
+    setDialogErrors({});
     setBusyId(inv.invoiceId);
     try {
       const payload = {
@@ -231,6 +251,15 @@ function EirmsInvoices() {
   const handleConfirmCancel = async () => {
     const inv = cancelDialog.invoice;
     if (!inv) return;
+    const check = validateWithYup(eirmsCancelSchema, {
+      reasonCode: cancelDialog.reasonCode,
+      remark: cancelDialog.remark,
+    });
+    if (!check.valid) {
+      setDialogErrors(check.fieldErrors);
+      return;
+    }
+    setDialogErrors({});
     setBusyId(inv.invoiceId);
     try {
       await cancelEirmsInvoice(inv.invoiceId, {
@@ -464,14 +493,15 @@ function EirmsInvoices() {
                                     size="small"
                                     color="error"
                                     disabled={busyId === inv.invoiceId}
-                                    onClick={() =>
+                                    onClick={() => {
+                                      setDialogErrors({});
                                       setCancelDialog({
                                         open: true,
                                         invoice: inv,
                                         reasonCode: "1",
                                         remark: "",
-                                      })
-                                    }
+                                      });
+                                    }}
                                   >
                                     <CancelIcon fontSize="small" />
                                   </IconButton>
@@ -527,7 +557,12 @@ function EirmsInvoices() {
               type="number"
               label="Collected Amount"
               value={receiptDialog.collectedAmount}
-              onChange={(e) => setReceiptDialog((p) => ({ ...p, collectedAmount: e.target.value }))}
+              onChange={(e) => {
+                setDialogErrors((d) => ({ ...d, collectedAmount: "" }));
+                setReceiptDialog((p) => ({ ...p, collectedAmount: e.target.value }));
+              }}
+              error={Boolean(dialogErrors.collectedAmount)}
+              helperText={dialogErrors.collectedAmount || ""}
             />
             <TextField
               select
@@ -547,7 +582,12 @@ function EirmsInvoices() {
                 type="number"
                 label="Remaining Amount After Payment"
                 value={receiptDialog.remainingAmount}
-                onChange={(e) => setReceiptDialog((p) => ({ ...p, remainingAmount: e.target.value }))}
+                onChange={(e) => {
+                  setDialogErrors((d) => ({ ...d, remainingAmount: "" }));
+                  setReceiptDialog((p) => ({ ...p, remainingAmount: e.target.value }));
+                }}
+                error={Boolean(dialogErrors.remainingAmount)}
+                helperText={dialogErrors.remainingAmount || ""}
               />
             )}
             <TextField
@@ -595,7 +635,12 @@ function EirmsInvoices() {
               size="small"
               label="Reason Code"
               value={cancelDialog.reasonCode}
-              onChange={(e) => setCancelDialog((p) => ({ ...p, reasonCode: e.target.value }))}
+              onChange={(e) => {
+                setDialogErrors((d) => ({ ...d, reasonCode: "" }));
+                setCancelDialog((p) => ({ ...p, reasonCode: e.target.value }));
+              }}
+              error={Boolean(dialogErrors.reasonCode)}
+              helperText={dialogErrors.reasonCode || ""}
             />
             <TextField
               fullWidth
@@ -604,7 +649,12 @@ function EirmsInvoices() {
               rows={2}
               label="Remark"
               value={cancelDialog.remark}
-              onChange={(e) => setCancelDialog((p) => ({ ...p, remark: e.target.value }))}
+              onChange={(e) => {
+                setDialogErrors((d) => ({ ...d, remark: "" }));
+                setCancelDialog((p) => ({ ...p, remark: e.target.value }));
+              }}
+              error={Boolean(dialogErrors.remark)}
+              helperText={dialogErrors.remark || ""}
             />
           </Stack>
         </DialogContent>

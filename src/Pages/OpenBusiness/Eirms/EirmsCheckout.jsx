@@ -33,6 +33,10 @@ import {
   listBusinessProducts,
 } from "../../../api/eirms";
 import EirmsPrintReceiptDialog from "../../../Components/Eirms/EirmsPrintReceiptDialog";
+import {
+  eirmsCheckoutSchema,
+  validateWithYup,
+} from "../../../validations/yupSchemas";
 
 const TAX_OPTIONS = ["VAT15", "VAT0", "VATEX", "DRF1", "DRF5", "HOTEL5"];
 const DOC_TYPES_WITH_REASON = new Set(["CRE", "DEB", "RTN", "INT", "FIN"]);
@@ -78,6 +82,7 @@ function EirmsCheckout() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
   const [resultModal, setResultModal] = useState({ open: false, data: null });
 
   const [header, setHeader] = useState({
@@ -166,7 +171,23 @@ function EirmsCheckout() {
     });
   };
 
+  const clearItemErrors = (idx, fields) => {
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      let changed = false;
+      fields.forEach((f) => {
+        const key = `items[${idx}].${f}`;
+        if (next[key]) {
+          delete next[key];
+          changed = true;
+        }
+      });
+      return changed ? next : prev;
+    });
+  };
+
   const handleItemProductChange = (idx, productId) => {
+    clearItemErrors(idx, ["productId", "unitPrice"]);
     const prod = products.find((p) => Number(p.ProductId) === Number(productId));
     setItems((prev) =>
       prev.map((row, i) =>
@@ -185,6 +206,7 @@ function EirmsCheckout() {
   };
 
   const updateItemField = (idx, field, value) => {
+    clearItemErrors(idx, [field]);
     setItems((prev) =>
       prev.map((row, i) => (i === idx ? { ...row, [field]: value } : row))
     );
@@ -197,6 +219,13 @@ function EirmsCheckout() {
 
   const removeItemRow = (idx) => {
     if (items.length <= 1) return;
+    setFieldErrors((prev) => {
+      const next = {};
+      Object.keys(prev).forEach((key) => {
+        if (!key.startsWith("items[")) next[key] = prev[key];
+      });
+      return next;
+    });
     setItems((prev) => prev.filter((_, i) => i !== idx));
   };
 
@@ -204,11 +233,27 @@ function EirmsCheckout() {
     e.preventDefault();
     setErrorMsg("");
 
-    const validItems = items.filter((i) => i.productId && Number(i.quantity) > 0);
-    if (validItems.length === 0) {
-      setErrorMsg("Please select at least one product with quantity > 0.");
+    const candidate = {
+      ...header,
+      buyer,
+      items: items.map((line) => ({
+        ...line,
+        productId: line.productId ? Number(line.productId) : undefined,
+        quantity: line.quantity === "" ? undefined : Number(line.quantity),
+        unitPrice: line.unitPrice === "" ? undefined : Number(line.unitPrice),
+        discount: line.discount === "" ? 0 : Number(line.discount),
+      })),
+    };
+    const check = validateWithYup(eirmsCheckoutSchema, candidate, {
+      transactionType: header.transactionType,
+    });
+    if (!check.valid) {
+      setFieldErrors(check.fieldErrors);
+      setErrorMsg(check.firstError);
       return;
     }
+    setFieldErrors({});
+    const validItems = items;
 
     setSubmitting(true);
     try {
@@ -316,7 +361,7 @@ function EirmsCheckout() {
         </Alert>
       )}
 
-      <form onSubmit={handleSubmit}>
+      <form noValidate onSubmit={handleSubmit}>
         <Grid container spacing={2}>
           <Grid item xs={12} md={6}>
             <Card className={styles.surfaceCard}>
@@ -379,6 +424,8 @@ function EirmsCheckout() {
                         label="Exchange Rate (>= 1)"
                         value={header.exchangeRate}
                         onChange={handleHeaderChange("exchangeRate")}
+                        error={Boolean(fieldErrors.exchangeRate)}
+                        helperText={fieldErrors.exchangeRate || ""}
                       />
                     </Grid>
                   )}
@@ -399,6 +446,8 @@ function EirmsCheckout() {
                           label="Reason (required for CRE/DEB/RTN/INT/FIN)"
                           value={header.reason}
                           onChange={handleHeaderChange("reason")}
+                          error={Boolean(fieldErrors.reason)}
+                          helperText={fieldErrors.reason || ""}
                         />
                       </Grid>
                       <Grid item xs={12}>
@@ -409,6 +458,8 @@ function EirmsCheckout() {
                           label="Related Invoice IRN (64 chars)"
                           value={header.relatedDocumentIrn}
                           onChange={handleHeaderChange("relatedDocumentIrn")}
+                          error={Boolean(fieldErrors.relatedDocumentIrn)}
+                          helperText={fieldErrors.relatedDocumentIrn || ""}
                         />
                       </Grid>
                     </>
@@ -464,7 +515,12 @@ function EirmsCheckout() {
                       disabled={isB2C}
                       label="Buyer TIN"
                       value={isB2C ? "" : buyer.tin}
-                      onChange={(e) => setBuyer((b) => ({ ...b, tin: e.target.value }))}
+                      onChange={(e) => {
+                        setFieldErrors((p) => ({ ...p, "buyer.tin": "" }));
+                        setBuyer((b) => ({ ...b, tin: e.target.value }));
+                      }}
+                      error={Boolean(fieldErrors["buyer.tin"])}
+                      helperText={fieldErrors["buyer.tin"] || ""}
                     />
                   </Grid>
                   <Grid item xs={12} sm={6}>
@@ -492,7 +548,12 @@ function EirmsCheckout() {
                       size="small"
                       label="Email"
                       value={buyer.email}
-                      onChange={(e) => setBuyer((b) => ({ ...b, email: e.target.value }))}
+                      onChange={(e) => {
+                        setFieldErrors((p) => ({ ...p, "buyer.email": "" }));
+                        setBuyer((b) => ({ ...b, email: e.target.value }));
+                      }}
+                      error={Boolean(fieldErrors["buyer.email"])}
+                      helperText={fieldErrors["buyer.email"] || ""}
                     />
                   </Grid>
                   <Grid item xs={6} sm={3}>
@@ -572,6 +633,8 @@ function EirmsCheckout() {
                                 fullWidth
                                 size="small"
                                 value={line.productId}
+                                error={Boolean(fieldErrors[`items[${idx}].productId`])}
+                                helperText={fieldErrors[`items[${idx}].productId`] || ""}
                                 onChange={(e) => handleItemProductChange(idx, e.target.value)}
                               >
                                 {products.map((p) => (
@@ -587,6 +650,8 @@ function EirmsCheckout() {
                                 type="number"
                                 inputProps={{ min: 0.01, step: "any" }}
                                 value={line.quantity}
+                                error={Boolean(fieldErrors[`items[${idx}].quantity`])}
+                                helperText={fieldErrors[`items[${idx}].quantity`] || ""}
                                 onChange={(e) => updateItemField(idx, "quantity", e.target.value)}
                               />
                             </TableCell>
@@ -596,6 +661,8 @@ function EirmsCheckout() {
                                 type="number"
                                 inputProps={{ min: 0, step: "any" }}
                                 value={line.unitPrice}
+                                error={Boolean(fieldErrors[`items[${idx}].unitPrice`])}
+                                helperText={fieldErrors[`items[${idx}].unitPrice`] || ""}
                                 onChange={(e) => updateItemField(idx, "unitPrice", e.target.value)}
                               />
                             </TableCell>
@@ -605,6 +672,8 @@ function EirmsCheckout() {
                                 type="number"
                                 inputProps={{ min: 0, step: "any" }}
                                 value={line.discount}
+                                error={Boolean(fieldErrors[`items[${idx}].discount`])}
+                                helperText={fieldErrors[`items[${idx}].discount`] || ""}
                                 onChange={(e) => updateItemField(idx, "discount", e.target.value)}
                               />
                             </TableCell>
@@ -613,6 +682,8 @@ function EirmsCheckout() {
                                 select
                                 fullWidth
                                 size="small"
+                                error={Boolean(fieldErrors[`items[${idx}].taxCodes`])}
+                                helperText={fieldErrors[`items[${idx}].taxCodes`] || ""}
                                 SelectProps={{
                                   multiple: true,
                                   renderValue: (selected) => (
